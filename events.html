@@ -18,11 +18,9 @@
   <div class="wrap">
     <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a> <span aria-hidden="true">/</span> <span aria-current="page">Food drives &amp; events</span></nav>
     <div style="max-width:62ch">
-      <p class="eyebrow eyebrow--clay">Community calendar</p>
-      <h1 class="display d-xl" style="margin-top:var(--s3)">Food drives, pantries &amp; ways to pitch in.</h1>
-      <div class="rule-accent"></div>
-      <p class="lede" style="margin-top:var(--s4)">Free events happening across Georgetown over the next few weeks. Add any of them to your phone’s calendar in one tap.</p>
-      <p class="micro" style="margin-top:var(--s3)">Listings marked “Example” are demonstration events. Always confirm with the organizer.</p>
+      <h1 class="display d-xl" style="margin-top:var(--s3)">Events in Georgetown</h1>
+      <p class="lede" style="margin-top:var(--s4)">The Caring Place’s fresh food market runs on the 1st, 3rd and 5th Monday of the month. You can also add an event of your own.</p>
+      <p class="micro" style="margin-top:var(--s3)">Dates can change around holidays, so check with the organizer before you go.</p>
     </div>
 
     <div style="display:flex;gap:var(--s2);flex-wrap:wrap;margin-top:var(--s6)" id="kinds" role="group" aria-label="Filter events"></div>
@@ -34,9 +32,8 @@
   <div class="wrap">
     <div class="freeband">
       <div>
-        <p class="eyebrow eyebrow--clay">Host a drive</p>
         <h2 class="display d-lg" style="margin-top:7px">Running a collection? Put it on the calendar.</h2>
-        <p class="body" style="margin-top:var(--s3);max-width:52ch">Schools, faith groups, clubs and neighbors can post a food, coat or supply drive here. Your event appears in the list above right away on this device — in the full launch, a volunteer would verify it before it goes public.</p>
+        <p class="body" style="margin-top:var(--s3);max-width:52ch">Schools, faith groups, clubs and neighbors can post a food, coat or supply drive here. Your event appears in the list above right away, but only on this device. If the site had a shared calendar, someone would check each event first.</p>
         <ul class="featlist" style="margin-top:var(--s4)">
           <li><span class="tick" aria-hidden="true"><svg class="ico-sm"><use href="#i-check"/></svg></span><span><strong>Most-needed items:</strong> canned protein, peanut butter, rice, cereal, diapers and baby formula.</span></li>
           <li><span class="tick" aria-hidden="true"><svg class="ico-sm"><use href="#i-check"/></svg></span><span><strong>Drop donations</strong> at The Caring Place, 2000 Railroad Ave.</span></li>
@@ -70,7 +67,7 @@ document.addEventListener('cu-ready', () => {
 
   function all() {
     const today = new Date(); today.setHours(0, 0, 0, 0);
-    const sample = CU.SAMPLE_EVENTS.map(e => { const d = new Date(today); d.setDate(d.getDate() + e.dayOffset); return Object.assign({}, e, { date: d, sample: true }); });
+    const sample = CU.nextMarkets(4).map((d, i) => ({ id: 'm' + i, date: d, time: '8:00 AM', title: 'Fresh Food for Families market', org: 'The Caring Place', where: '2000 Railroad Ave. Bring your Caring Card.', kind: 'food', sample: true }));
     const mine = CU.store.get('events', []).map(e => Object.assign({}, e, { date: new Date(e.date + 'T00:00') })).filter(e => e.date >= today);
     return mine.concat(sample).sort((a, b) => a.date - b.date);
   }
@@ -85,7 +82,7 @@ document.addEventListener('cu-ready', () => {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([body], { type: 'text/calendar' }));
     a.download = e.title.replace(/[^\w]+/g, '-').toLowerCase() + '.ics'; a.click();
-    CU.toast('Calendar file created — open it to add the event');
+    CU.toast('Calendar file created. Open it to add the event.');
   }
   function to24(t) { const m = t.match(/(\d+):(\d+)\s*(AM|PM)/i); if (!m) return '10:00'; let h = +m[1] % 12; if (/pm/i.test(m[3])) h += 12; return h + ':' + m[2]; }
 
@@ -96,7 +93,7 @@ document.addEventListener('cu-ready', () => {
         <div class="datebox" aria-hidden="true"><small>${e.date.toLocaleDateString([], { month: 'short' })}</small><b>${e.date.getDate()}</b><small style="letter-spacing:.06em">${e.date.toLocaleDateString([], { weekday: 'short' })}</small></div>
         <div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:5px">
-            <span class="pill pill--${e.sample ? 'closed' : 'free'}">${e.sample ? 'Example' : 'Posted by you'}</span>
+            <span class="pill pill--${e.sample ? 'closed' : 'free'}">${e.sample ? 'From caringplacetx.org' : 'Added by you'}</span>
             ${e.noId ? '<span class="pill pill--open">No ID needed</span>' : ''}
             <span class="pill pill--soon">${esc(KINDS[e.kind] || 'Event')}</span>
           </div>

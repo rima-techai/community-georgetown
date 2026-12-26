@@ -85,7 +85,7 @@
     ['involved.html', 'Get involved'],
     ['about.html', 'About']
   ];
-  const MORE = [['ready.html', 'Ready Check'], ['guide.html', '30-second guide'], ['plan.html', 'My plan'], ['pulse.html', 'Civic pulse'], ['sources.html', 'Sources']];
+  const MORE = [['ready.html', 'Ready Check'], ['guide.html', '30-second guide'], ['plan.html', 'My plan'], ['pulse.html', 'Neighborhood notes'], ['sources.html', 'Sources']];
 
   function page() {
     const p = location.pathname.split('/').pop() || 'index.html';
@@ -133,7 +133,7 @@
   </nav>
   <div class="a11ypanel" id="a11y-panel" role="dialog" aria-label="Accessibility options" hidden>
     <div class="ap-head">
-      <div><p class="eyebrow eyebrow--clay">Make it work for you</p><h2 class="display d-md" style="margin-top:4px">Accessibility</h2></div>
+      <div><h2 class="display d-md" style="margin-top:4px">Accessibility</h2></div>
       <button class="dialog-close" type="button" id="ap-close" aria-label="Close accessibility options">${CU.icon('i-close')}</button>
     </div>
     <div class="ap-group">
@@ -173,7 +173,7 @@
         <a href="directory.html">Directory</a><a href="map.html">Map</a><a href="events.html">Food drives &amp; events</a><a href="ready.html">Ready Check</a><a href="guide.html">30-second guide</a>
       </div>
       <div><h3>Participate</h3>
-        <a href="pulse.html">Civic pulse</a><a href="events.html#host">Host a drive</a><a href="plan.html">My plan</a><a href="involved.html">Get involved</a>
+        <a href="pulse.html">Neighborhood notes</a><a href="events.html#host">Host a drive</a><a href="plan.html">My plan</a><a href="involved.html">Get involved</a>
       </div>
       <div><h3>About</h3>
         <a href="about.html">Mission &amp; design process</a><a href="about.html#metrics">Measurement plan</a><a href="about.html#accessibility">Accessibility statement</a><a href="sources.html">Sources &amp; citations</a>
@@ -350,6 +350,12 @@
     </article>`;
   };
 
+  /* Next dates of The Caring Place's fresh food market: 1st, 3rd and 5th Monday */
+  CU.nextMarkets = function (n) {
+    const out = [], d = new Date(); if (d.getHours() >= 9) d.setDate(d.getDate() + 1); d.setHours(0, 0, 0, 0);
+    while (out.length < n) { if (d.getDay() === 1 && Math.ceil(d.getDate() / 7) % 2) out.push(new Date(d)); d.setDate(d.getDate() + 1); }
+    return out;
+  };
   CU.directions = r => 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(r.address);
 
   /* ---------- Call Helper: a ready-to-read phone script in English or Spanish ---------- */
@@ -406,10 +412,10 @@
         <section class="bring" aria-labelledby="bring-h">
           <h3 class="display d-sm" id="bring-h" style="display:flex;align-items:center;gap:9px;color:#6E4A08;margin-bottom:var(--s3)">${CU.icon('i-check', 'ico')} Bring these with you</h3>
           <ul>${r.bring.map((b, i) => `<li role="checkbox" tabindex="0" aria-checked="${done.includes(i)}" data-i="${i}" class="${done.includes(i) ? 'done' : ''}"><span class="box" aria-hidden="true"></span> ${CU.esc(b)}</li>`).join('')}</ul>
-          <p class="micro" style="margin-top:var(--s3);color:#6E4A08">Tap an item to check it off — your checklist is saved on this device. Requirements can change, so call before you go.</p>
+          <p class="micro" style="margin-top:var(--s3);color:#6E4A08">Tap an item to check it off. Your checklist is saved on this device. Requirements can change, so call before you go.</p>
         </section>
         <details class="callhelp" id="callhelp">
-          <summary>${CU.icon('i-phone')} <span><b>Call Helper</b><small>Not sure what to say? Read this out loud.</small></span></summary>
+          <summary>${CU.icon('i-phone')} <span><b>Call Helper</b><small>What to say on the phone</small></span></summary>
           <div class="ch-body">
             <div class="seg seg--2" role="group" aria-label="Call Helper language">
               <button type="button" data-ch="en" aria-pressed="true">English</button>
@@ -425,7 +431,7 @@
           <div class="factrow"><dt>${CU.icon('i-phone')} Phone</dt><dd><a href="tel:${tel}" style="color:var(--indigo);font-weight:600">${CU.esc(r.phone)}</a></dd></div>
           <div class="factrow"><dt>${CU.icon('i-globe')} Languages</dt><dd>${CU.esc((r.lang || []).join(' · ') || 'Ask when you call')}</dd></div>
           <div class="factrow"><dt>${CU.icon('i-layers')} Also offers</dt><dd>${CU.esc((r.also || []).join(' · ') || 'Ask when you call')}</dd></div>
-          <div class="factrow"><dt>${CU.icon('i-book')} Checked</dt><dd class="meta">${r.level === 'official' ? '<strong style="color:var(--moss)">Official website</strong>' : '<strong style="color:var(--rust)">Third-party listing only — please call to confirm</strong>'}<br>${CU.esc(r.src)} · ${CU.CHECKED}</dd></div>
+          <div class="factrow"><dt>${CU.icon('i-book')} Checked</dt><dd class="meta">${r.level === 'official' ? '<strong style="color:var(--moss)">Official website</strong>' : '<strong style="color:var(--rust)">Third-party listing only. Please call to confirm.</strong>'}<br>${CU.esc(r.src)} · ${CU.CHECKED}</dd></div>
         </dl>
       </div>
       <div class="dialog-foot">
@@ -446,7 +452,7 @@
         const k = set.indexOf(i); if (k >= 0) set.splice(k, 1); else set.push(i);
         CU.store.set('bring:' + id, set);
         li.classList.toggle('done', k < 0); li.setAttribute('aria-checked', k < 0);
-        if (k < 0 && set.length === r.bring.length) { const b = li.getBoundingClientRect(); CU.confetti(b.left + 30, b.top); CU.toast('Checklist complete — you’re ready to go!'); }
+        if (k < 0 && set.length === r.bring.length) { const b = li.getBoundingClientRect(); CU.confetti(b.left + 30, b.top); CU.toast('Checklist complete. You’re ready to go!'); }
       };
       li.addEventListener('click', flip);
       li.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); flip(); } });

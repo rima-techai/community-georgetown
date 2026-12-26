@@ -45,7 +45,7 @@
           <h3 class="display d-sm">${CU.esc(r.title)}</h3>
           <p class="meta" style="margin-top:3px">${CU.esc(r.where)}</p>
         </div>
-        <button class="confirm" type="button" data-confirm="${r.id}" aria-pressed="${r.mineConfirmed}" aria-label="${r.mineConfirmed ? 'Remove your confirmation' : 'I see this too'} — ${r.confirms} neighbors confirmed"${r.mineConfirmed ? ' style="border-color:var(--indigo);background:var(--indigo-wash);color:var(--indigo)"' : ''}>
+        <button class="confirm" type="button" data-confirm="${r.id}" aria-pressed="${r.mineConfirmed}" aria-label="${r.mineConfirmed ? 'Remove your confirmation' : 'I see this too'}, ${r.confirms} neighbors confirmed"${r.mineConfirmed ? ' style="border-color:var(--indigo);background:var(--indigo-wash);color:var(--indigo)"' : ''}>
           <b>${r.confirms}</b><span>${r.mineConfirmed ? 'Confirmed' : 'Confirm'}</span>
         </button>
       </div>`;
@@ -53,10 +53,10 @@
     render(el, limit, filter) {
       let l = CU.pulse.list(); if (filter && filter !== 'all') l = l.filter(r => r.kind === filter);
       if (limit) l = l.slice(0, limit);
-      el.innerHTML = l.length ? l.map(CU.pulse.row).join('') : `<div class="empty">${CU.icon('i-check', 'ico-lg')}<p class="body">No reports in this category. Nice work, Georgetown.</p></div>`;
+      el.innerHTML = l.length ? l.map(CU.pulse.row).join('') : `<div class="empty">${CU.icon('i-check', 'ico-lg')}<p class="body">Nothing here yet.</p></div>`;
       el.querySelectorAll('[data-confirm]').forEach(b => b.addEventListener('click', () => {
         const on = CU.pulse.confirm(b.dataset.confirm);
-        CU.toast(on ? 'Thanks — your confirmation helps crews prioritize' : 'Confirmation removed');
+        CU.toast(on ? 'Confirmed' : 'Confirmation removed');
         CU.pulse.render(el, limit, filter); CU.reveal();
       }));
       CU.reveal();

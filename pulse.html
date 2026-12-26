@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Civic pulse — CommUnity Georgetown</title>
+<title>Neighborhood notes — CommUnity Georgetown</title>
 <meta name="description" content="Report and confirm neighborhood issues like water leaks, potholes and broken streetlights in Georgetown.">
 <meta name="theme-color" content="#FBF8F3">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
@@ -16,13 +16,11 @@
 <main id="main">
 <section class="section">
   <div class="wrap">
-    <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a> <span aria-hidden="true">/</span> <span aria-current="page">Civic pulse</span></nav>
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a> <span aria-hidden="true">/</span> <span aria-current="page">Neighborhood notes</span></nav>
     <div style="max-width:62ch">
-      <p class="eyebrow eyebrow--clay">Civic pulse</p>
-      <h1 class="display d-xl" style="margin-top:var(--s3)">See it. Report it. Confirm it.</h1>
-      <div class="rule-accent"></div>
-      <p class="lede" style="margin-top:var(--s4)">Neighbors flag everyday problems — a leaking pipe, a dark streetlight, a pothole — and confirm each other’s reports so the most-felt issues rise to the top.</p>
-      <p class="micro" style="margin-top:var(--s3)">This is a working prototype. Sample notices are for demonstration, and your reports stay on this device. To send a real report to the city, use <a class="link" href="https://georgetowntexas.gov/askgtx/" target="_blank" rel="noopener">askGTX</a> or call <a class="link" href="tel:5129302489">(512) 930-2489</a>. In an emergency, call 911.</p>
+      <h1 class="display d-xl" style="margin-top:var(--s3)">Neighborhood notes</h1>
+      <p class="lede" style="margin-top:var(--s4)">Write down a problem you noticed, like a pothole or a broken streetlight, so you remember to report it to the city.</p>
+      <p class="micro" style="margin-top:var(--s3)">This page is a prototype. What you add stays on this device and is not sent to the city. To send a real report to the city, use <a class="link" href="https://georgetowntexas.gov/askgtx/" target="_blank" rel="noopener">askGTX</a> or call <a class="link" href="tel:5129302489">(512) 930-2489</a>. In an emergency, call 911.</p>
     </div>
 
     <div class="pulsegrid" style="margin-top:var(--s6)">
@@ -32,8 +30,7 @@
       </div>
 
       <form class="card card--pad" id="repform" novalidate aria-labelledby="rep-h">
-        <p class="eyebrow">New report</p>
-        <h2 class="display d-md" id="rep-h" style="margin-top:6px">Report an issue</h2>
+        <h2 class="display d-md" id="rep-h" style="margin-top:6px">Add a note</h2>
         <div class="stack-4" style="margin-top:var(--s4)">
           <fieldset class="field" style="border:0;padding:0;margin:0">
             <legend>What kind of issue?</legend>
@@ -41,7 +38,7 @@
           </fieldset>
           <div class="field"><label for="r-title">What did you see?</label><input class="input" id="r-title" maxlength="90" placeholder="e.g., Water bubbling up through the sidewalk"><span class="err" id="e-title"></span></div>
           <div class="field"><label for="r-where">Where?</label><input class="input" id="r-where" maxlength="90" placeholder="Nearest address or intersection"><span class="err" id="e-where"></span></div>
-          <button class="btn btn--primary btn--block" type="submit"><svg class="ico-sm" aria-hidden="true"><use href="#i-plus"/></svg> Submit report</button>
+          <button class="btn btn--primary btn--block" type="submit"><svg class="ico-sm" aria-hidden="true"><use href="#i-plus"/></svg> Save note</button>
         </div>
       </form>
     </div>
@@ -56,7 +53,7 @@
 document.addEventListener('cu-ready', () => {
   const { $, $$, icon } = CU, K = CU.pulse.KIND;
   let filter = 'all', pick = 'water';
-  $('#kfilter').innerHTML = [['all', 'All reports']].concat(Object.entries(K).map(([k, v]) => [k, v.label]))
+  $('#kfilter').innerHTML = [['all', 'All notes']].concat(Object.entries(K).map(([k, v]) => [k, v.label]))
     .map(([k, l]) => `<button class="chip" type="button" data-k="${k}" aria-pressed="${k === 'all'}">${l}</button>`).join('');
   $('#kindpick').innerHTML = Object.entries(K).map(([k, v]) => `<button class="chip" type="button" data-pick="${k}" aria-pressed="${k === pick}">${icon(v.icon)} ${v.label}</button>`).join('');
   const draw = () => CU.pulse.render($('#reports'), 0, filter);
@@ -72,7 +69,7 @@ document.addEventListener('cu-ready', () => {
     if (first) { first.focus(); return; }
     CU.pulse.add({ id: 'u' + Date.now(), kind: pick, title: $('#r-title').value.trim(), where: $('#r-where').value.trim(), status: 'new', at: Date.now(), confirms: 0 });
     e.target.reset(); filter = 'all'; $$('#kfilter .chip').forEach(c => c.setAttribute('aria-pressed', c.dataset.k === 'all'));
-    draw(); CU.toast('Report added — neighbors can now confirm it');
+    draw(); CU.toast('Added. It is saved on this device.');
   });
   draw();
 });

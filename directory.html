@@ -18,12 +18,9 @@
   <div class="wrap">
     <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a> <span aria-hidden="true">/</span> <span aria-current="page">Directory</span></nav>
     <div style="max-width:60ch">
-      <p class="eyebrow eyebrow--clay">Community directory</p>
-      <h1 class="display d-xl" style="margin-top:var(--s3)">Every resource in Georgetown.</h1>
-      <div class="rule-accent"></div>
+      <h1 class="display d-xl" style="margin-top:var(--s3)">Community resources in Georgetown</h1>
       <p class="lede" style="margin-top:var(--s4)">
-        Schools, hospitals, pantries, groceries and crisis support — each with hours,
-        directions and exactly which documents to bring.
+        Food, health care, housing, schools and crisis help. Each listing shows hours, directions, what to bring, and how we checked it.
       </p>
     </div>
 
@@ -111,7 +108,7 @@ document.addEventListener('cu-ready', () => {
     $('#results').innerHTML = list.length ? list.map(CU.card).join('')
       : `<div class="empty" style="grid-column:1/-1">${icon('i-search', 'ico-lg')}
           <h2 class="display d-md">Nothing matches those filters.</h2>
-          <p class="body" style="margin-top:8px">Try fewer filters, or call <a class="link" href="tel:211">2-1-1</a> — a specialist can search every program in Texas for you.</p>
+          <p class="body" style="margin-top:8px">Try fewer filters, or call <a class="link" href="tel:211">2-1-1</a>. A specialist can search every program in Texas for you.</p>
           <button class="btn btn--primary btn--sm" type="button" style="margin-top:var(--s4)" onclick="document.getElementById('reset').click()">Clear filters</button></div>`;
     CU.plan.sync(); CU.reveal();
 
