@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My plan — CommUnity Georgetown</title>
+<meta name="description" content="Your saved Georgetown resources and a printable checklist of documents to bring.">
+<meta name="theme-color" content="#FBF8F3">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..900,0..100,0..1;1,9..144,300..900,0..100,0..1&family=Public+Sans:ital,wght@0,300..800;1,400..600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+<main id="main">
+<section class="section">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a> <span aria-hidden="true">/</span> <span aria-current="page">My plan</span></nav>
+    <div class="section-head">
+      <div style="max-width:60ch">
+        <p class="eyebrow eyebrow--clay">My care plan</p>
+        <h1 class="display d-xl" style="margin-top:var(--s3)">Everything you saved, in one place.</h1>
+        <p class="lede" style="margin-top:var(--s3)">Your plan is stored only on this device — no account, no email, nothing sent to us.</p>
+      </div>
+      <div style="display:flex;gap:var(--s2);flex-wrap:wrap" class="noprint" id="planactions">
+        <button class="btn btn--primary btn--sm" type="button" id="print"><svg class="ico-sm" aria-hidden="true"><use href="#i-printer"/></svg> Print checklist</button>
+        <button class="btn btn--ghost btn--sm" type="button" id="share"><svg class="ico-sm" aria-hidden="true"><use href="#i-copy"/></svg> Copy share link</button>
+        <button class="btn btn--ghost btn--sm" type="button" id="clear"><svg class="ico-sm" aria-hidden="true"><use href="#i-trash"/></svg> Clear</button>
+      </div>
+    </div>
+
+    <div id="planbody"></div>
+  </div>
+</section>
+</main>
+
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script>
+document.addEventListener('cu-ready', () => {
+  const { $, icon, esc } = CU;
+  /* Import a shared plan from ?ids= */
+  const ids = new URLSearchParams(location.search).get('ids');
+  if (ids) {
+    const p = CU.plan.all(); ids.split(',').forEach(id => { if (CU.byId(id) && !p.includes(id)) p.push(id); });
+    CU.store.set('plan', p); CU.plan.sync(); history.replaceState(null, '', location.pathname);
+    setTimeout(() => CU.toast('Shared plan added'), 400);
+  }
+
+  function render() {
+    const list = CU.plan.all().map(CU.byId).filter(Boolean);
+    $('#planactions').hidden = !list.length;
+    if (!list.length) {
+      $('#planbody').innerHTML = `<div class="empty">${icon('i-bookmark', 'ico-lg')}
+        <h2 class="display d-md">Your plan is empty.</h2>
+        <p class="body" style="margin-top:8px;max-width:46ch;margin-inline:auto">Tap the bookmark on any resource to save it here with its hours and document checklist.</p>
+        <div style="display:flex;gap:var(--s2);justify-content:center;flex-wrap:wrap;margin-top:var(--s5)">
+          <a class="btn btn--primary btn--sm" href="directory.html">Browse the directory</a>
+          <a class="btn btn--ghost btn--sm" href="guide.html">Take the 30-second guide</a></div></div>`;
+      return;
+    }
+    const totalDocs = list.reduce((n, r) => n + r.bring.length, 0);
+    const doneDocs = list.reduce((n, r) => n + CU.store.get('bring:' + r.id, []).length, 0);
+    const pct = Math.round(doneDocs / totalDocs * 100);
+    $('#planbody').innerHTML = `
+      <div class="goal reveal" style="margin-bottom:var(--s5)">
+        <div>
+          <p class="eyebrow">Checklist progress</p>
+          <p class="goalnum" style="margin-top:6px">${doneDocs}<span> of ${totalDocs} items ready</span></p>
+          <div style="height:10px;background:var(--sand-deep);border-radius:6px;margin-top:var(--s3);overflow:hidden" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-label="Checklist progress">
+            <div style="height:100%;width:${pct}%;background:var(--moss);border-radius:6px;transition:width .4s ease"></div></div>
+        </div>
+        <div class="field" style="min-width:min(100%,320px)"><label for="notes">My notes</label>
+          <textarea class="textarea" id="notes" placeholder="e.g., Ask about utility help · bring Maria’s shot record">${esc(CU.store.get('notes', ''))}</textarea>
+          <span class="hint">Saved automatically on this device.</span></div>
+      </div>
+      <div class="stack-3">${list.map(r => {
+        const st = CU.status(r), done = CU.store.get('bring:' + r.id, []);
+        return `<article class="card card--pad reveal plancard">
+          <div>
+            <div style="display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin-bottom:6px">
+              <span class="cat-label"><span class="swatch" style="background:var(--${CU.CATS[r.cat].color})"></span> ${esc(r.type)}</span>
+              <span class="pill pill--${st.cls}"><span class="dot" aria-hidden="true"></span>${st.label}</span></div>
+            <h2 class="display d-md">${esc(r.name)}</h2>
+            <p class="meta" style="margin-top:6px">${esc(r.address)}</p>
+            <p class="meta"><a class="link" href="tel:${r.phone.replace(/[^\d]/g, '')}">${esc(r.phone)}</a></p>
+            <div style="display:flex;gap:var(--s2);flex-wrap:wrap;margin-top:var(--s4)" class="noprint">
+              <button class="btn btn--ghost btn--sm" type="button" data-open="${r.id}">Details</button>
+              ${r.lat ? `<a class="btn btn--ghost btn--sm" href="map.html#${r.id}">${icon('i-pin')} Map</a>` : ''}
+              <button class="btn btn--ghost btn--sm savebtn" type="button" data-save="${r.id}" aria-pressed="true">${icon('i-bookmark')} <span class="savelbl">Saved</span></button>
+            </div>
+          </div>
+          <div class="bring"><h3 class="display d-sm" style="color:#6E4A08;margin-bottom:6px">Bring</h3>
+            <ul>${r.bring.map((b, i) => `<li role="checkbox" tabindex="0" aria-checked="${done.includes(i)}" data-r="${r.id}" data-i="${i}" class="${done.includes(i) ? 'done' : ''}"><span class="box" aria-hidden="true"></span> ${esc(b)}</li>`).join('')}</ul></div>
+        </article>`; }).join('')}</div>`;
+    CU.plan.sync(); CU.reveal();
+    $('#notes').addEventListener('input', e => CU.store.set('notes', e.target.value));
+    $('#planbody').querySelectorAll('.bring li').forEach(li => {
+      const flip = () => { const k = 'bring:' + li.dataset.r, s = CU.store.get(k, []), i = +li.dataset.i, j = s.indexOf(i); if (j >= 0) s.splice(j, 1); else s.push(i); CU.store.set(k, s); render(); };
+      li.addEventListener('click', flip);
+      li.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); flip(); } });
+    });
+  }
+  document.addEventListener('plan-change', render);
+  $('#print').addEventListener('click', () => CU.printChecklist(CU.plan.all().map(CU.byId).filter(Boolean)));
+  $('#share').addEventListener('click', async () => {
+    const url = location.href.split('?')[0].split('#')[0] + '?ids=' + CU.plan.all().join(',');
+    try { await navigator.clipboard.writeText(url); CU.toast('Link copied — anyone who opens it gets the same plan'); }
+    catch (e) { prompt('Copy this link:', url); }
+  });
+  $('#clear').addEventListener('click', () => { if (confirm('Remove every saved place from your plan?')) { CU.store.set('plan', []); CU.plan.sync(); render(); } });
+  render();
+});
+</script>
+</body>
+</html>

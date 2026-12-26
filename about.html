@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About &amp; design process — CommUnity Georgetown</title>
+<meta name="description" content="How CommUnity Georgetown was planned, designed and built, how its success will be measured, and its accessibility commitments.">
+<meta name="theme-color" content="#FBF8F3">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..900,0..100,0..1;1,9..144,300..900,0..100,0..1&family=Public+Sans:ital,wght@0,300..800;1,400..600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+<main id="main">
+<section class="section">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a> <span aria-hidden="true">/</span> <span aria-current="page">About</span></nav>
+    <div style="max-width:64ch">
+      <p class="eyebrow eyebrow--clay">About CommUnity</p>
+      <h1 class="display d-xl" style="margin-top:var(--s3)">One calm, trustworthy place to find help.</h1>
+      <div class="rule-accent"></div>
+      <p class="lede" style="margin-top:var(--s4)">Georgetown has more than 67,000 residents<a class="cite" href="sources.html#s-census"> [1]</a> and dozens of organizations that help with food, health, housing and work. The information exists, but it is scattered across separate websites, PDFs and phone trees. CommUnity brings it into one directory that answers the three questions people actually ask: <em>Where do I go? Is it open? What do I bring?</em></p>
+    </div>
+    <nav aria-label="On this page" style="display:flex;gap:var(--s2);flex-wrap:wrap;margin-top:var(--s5)">
+      <a class="chip" href="#plan">Planning</a><a class="chip" href="#design">Design decisions</a><a class="chip" href="#build">Development</a>
+      <a class="chip" href="#testing">Testing</a><a class="chip" href="#metrics">Measurement plan</a><a class="chip" href="#ai">AI credit</a><a class="chip" href="#accessibility">Accessibility</a>
+    </nav>
+  </div>
+</section>
+
+<!-- PLANNING -->
+<section class="section" style="padding-top:0" id="plan">
+  <div class="wrap">
+    <div class="section-head"><div><p class="eyebrow">01 · Planning</p><h2 class="display d-lg" style="margin-top:6px">Who we designed for</h2></div></div>
+    <div class="grid-3">
+      <article class="card card--pad reveal"><p class="eyebrow eyebrow--clay">Persona</p><h3 class="display d-md" style="margin-top:6px">Maria, 34 · parent of two</h3>
+        <p class="body" style="margin-top:8px">Hours were cut at work. She searches on her phone during a lunch break and has ten minutes. <strong>Needs:</strong> a pantry open today and certainty she won’t be turned away for a missing document.</p></article>
+      <article class="card card--pad reveal"><p class="eyebrow eyebrow--clay">Persona</p><h3 class="display d-md" style="margin-top:6px">Mr. Johnson, 72 · retired</h3>
+        <p class="body" style="margin-top:8px">Uses a tablet with large text and prefers to call rather than fill out forms. <strong>Needs:</strong> big tap targets, readable type, visible phone numbers and a printable list.</p></article>
+      <article class="card card--pad reveal"><p class="eyebrow eyebrow--clay">Persona</p><h3 class="display d-md" style="margin-top:6px">Jordan, 16 · student volunteer</h3>
+        <p class="body" style="margin-top:8px">Wants to run a canned food drive for a club. <strong>Needs:</strong> a way to post a drive, find volunteer shifts and see the community goal move.</p></article>
+    </div>
+
+    <div class="grid-2" style="margin-top:var(--s6);align-items:start">
+      <div>
+        <h3 class="display d-md">Process</h3>
+        <ol class="timeline" style="margin-top:var(--s4)">
+          <li><strong>Plan.</strong> <span class="body">Started from the FBLA topic and one question: what stops someone from getting help on the first try?</span></li>
+          <li><strong>Design.</strong> <span class="body">A one-page visual mockup of five screens set the colors, type and cards before any real page was built.</span></li>
+          <li><strong>Build.</strong> <span class="body">The mockup became eleven linked pages that share one stylesheet, one script and one data file.</span></li>
+          <li><strong>Simplify.</strong> <span class="body">The first version felt crowded, so the menu went from eight items to six, extra filters moved behind one button, and the home page lost two sections.</span></li>
+          <li><strong>Verify.</strong> <span class="body">A fact check in December 2026 corrected a hotline number, several hours and every map pin. That is why each listing now shows how it was confirmed.</span></li>
+        </ol>
+      </div>
+      <div class="card card--pad">
+        <h3 class="display d-md">Site map</h3>
+        <div class="tablewrap" style="margin-top:var(--s4)">
+          <table class="table">
+            <thead><tr><th>Page</th><th>Job it does</th></tr></thead>
+            <tbody>
+              <tr><td><a class="link" href="index.html">Home</a></td><td>Search, topics, what’s open now</td></tr>
+              <tr><td><a class="link" href="directory.html">Directory</a></td><td>Search and filter every resource</td></tr>
+              <tr><td><a class="link" href="map.html">Map</a></td><td>Locations with online/offline modes</td></tr>
+              <tr><td><a class="link" href="events.html">Events</a></td><td>Drives, pantries and hosting form</td></tr>
+              <tr><td><a class="link" href="ready.html">Ready Check</a></td><td>Matches your documents and time to places</td></tr>
+              <tr><td><a class="link" href="guide.html">Guide</a></td><td>Three-question matcher</td></tr>
+              <tr><td><a class="link" href="plan.html">My plan</a></td><td>Saved places and printable checklist</td></tr>
+              <tr><td><a class="link" href="pulse.html">Civic pulse</a></td><td>Report and confirm local issues</td></tr>
+              <tr><td><a class="link" href="involved.html">Get involved</a></td><td>Volunteer, alerts and sign-up</td></tr>
+              <tr><td><a class="link" href="about.html">About</a></td><td>Process, metrics, accessibility</td></tr>
+              <tr><td><a class="link" href="sources.html">Sources</a></td><td>How each listing was checked</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DESIGN -->
+<section class="section" style="padding-top:0" id="design">
+  <div class="wrap">
+    <div class="section-head"><div><p class="eyebrow">02 · Design decisions</p><h2 class="display d-lg" style="margin-top:6px">Every choice has a reason</h2></div></div>
+    <div class="grid-2">
+      <article class="card card--pad reveal"><h3 class="display d-md">“Civic warmth” color palette</h3>
+        <p class="body" style="margin-top:8px">Warm paper and clay instead of clinical white and blue, so asking for help feels welcoming rather than bureaucratic. The main text colors were measured against the WCAG 2.2 AA contrast goal of 4.5:1, and all passed<a class="cite" href="sources.html#s-wcag"> [2]</a>.</p>
+        <div class="swatchrow" style="margin-top:var(--s4)">
+          <div class="sw"><i style="background:#1B1714"></i><span><b>Ink</b><br>16.8:1</span></div>
+          <div class="sw"><i style="background:#B4452A"></i><span><b>Clay</b><br>5.2:1</span></div>
+          <div class="sw"><i style="background:#3F6B4A"></i><span><b>Moss</b><br>5.3:1 on wash</span></div>
+          <div class="sw"><i style="background:#30437A"></i><span><b>Indigo</b><br>8.1:1 on wash</span></div>
+          <div class="sw"><i style="background:#8A5E0C"></i><span><b>Ochre</b><br>5.0:1 on wash</span></div>
+        </div></article>
+      <article class="card card--pad reveal"><h3 class="display d-md">Two typefaces, two jobs</h3>
+        <p class="body" style="margin-top:8px"><span style="font-family:var(--display);font-weight:600;font-size:18px">Fraunces</span> for headings gives a friendly, human voice. <span style="font-weight:700">Public Sans</span> — designed for U.S. government websites — keeps body text, numbers and addresses highly legible<a class="cite" href="sources.html#s-uswds"> [3]</a>. Three text sizes are available on every page.</p></article>
+      <article class="card card--pad reveal"><h3 class="display d-md">Crisis numbers on every page</h3>
+        <p class="body" style="margin-top:8px">The bar at the top keeps 988, 2-1-1 and 911 one tap away, next to a Quick Exit button for anyone who may not be safe being seen on this site.</p></article>
+      <article class="card card--pad reveal"><h3 class="display d-md">“What to bring” checklists</h3>
+        <p class="body" style="margin-top:8px">A trip wasted over a missing document is a real barrier. Listings say what to bring, and Ready Check compares that with what you have. If we could not confirm a list, the site says “call first” instead of guessing.</p></article>
+      <article class="card card--pad reveal"><h3 class="display d-md">No account to find help</h3>
+        <p class="body" style="margin-top:8px">Saved plans live in the visitor’s own browser (localStorage), so finding help never requires sharing an email, which protects privacy and removes friction.</p></article>
+      <article class="card card--pad reveal"><h3 class="display d-md">Icons instead of emoji</h3>
+        <p class="body" style="margin-top:8px">A custom SVG icon set renders identically on every device and is hidden from screen readers, so assistive technology reads clear text labels instead of emoji names.</p></article>
+    </div>
+  </div>
+</section>
+
+<!-- BUILD -->
+<section class="section" style="padding-top:0" id="build">
+  <div class="wrap">
+    <div class="section-head"><div><p class="eyebrow">03 · Development</p><h2 class="display d-lg" style="margin-top:6px">How it’s built</h2></div></div>
+    <div class="grid-3">
+      <div class="card card--pad reveal"><h3 class="display d-sm">Semantic HTML5</h3><p class="body" style="margin-top:6px">Landmarks (<code>header</code>, <code>nav</code>, <code>main</code>, <code>footer</code>), real buttons, labeled form fields and a skip link.</p></div>
+      <div class="card card--pad reveal"><h3 class="display d-sm">CSS design tokens</h3><p class="body" style="margin-top:6px">Colors, spacing and type are custom properties in one stylesheet; a mobile-first grid reflows at 1100px, 760px and 420px.</p></div>
+      <div class="card card--pad reveal"><h3 class="display d-sm">Vanilla JavaScript</h3><p class="body" style="margin-top:6px">No framework. One shared script renders the repeated header and footer, so every page stays consistent.</p></div>
+      <div class="card card--pad reveal"><h3 class="display d-sm">Single data source</h3><p class="body" style="margin-top:6px">All 20 listings live in one file that drives the directory, map, guide, Ready Check and plan, so a fix in one place updates everywhere.</p></div>
+      <div class="card card--pad reveal"><h3 class="display d-sm">Progressive enhancement</h3><p class="body" style="margin-top:6px">The map uses Leaflet and Esri street tiles when online and falls back to a built-in schematic map when the network fails.</p></div>
+      <div class="card card--pad reveal"><h3 class="display d-sm">Performance</h3><p class="body" style="margin-top:6px">No images to download, an inline SVG icon sprite, two web fonts with <code>font-display: swap</code>, and only one third-party library.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTING -->
+<section class="section" style="padding-top:0" id="testing">
+  <div class="wrap">
+    <div class="section-head"><div><p class="eyebrow">04 · Compatibility &amp; testing</p><h2 class="display d-lg" style="margin-top:6px">Designed for desktop, tablet and phone</h2></div></div>
+    <div class="tablewrap">
+      <table class="table">
+        <thead><tr><th>Platform</th><th>Viewport</th><th>What to check</th></tr></thead>
+        <tbody>
+          <tr><td>Desktop (Chrome, Safari, Edge, Firefox)</td><td>1440 × 900</td><td>Full navigation bar, three-column directory, map with side rail</td></tr>
+          <tr><td>Tablet (iPad)</td><td>768 × 1024</td><td>Menu button, two-column cards, touch-sized controls</td></tr>
+          <tr><td>Phone (iPhone, Android)</td><td>375 × 812</td><td>Single column, stacked map, sticky header, tap-to-call links</td></tr>
+          <tr><td>Keyboard only</td><td>Any</td><td>Skip link, visible focus ring, Esc closes dialogs and menu, map pins reachable by Tab</td></tr>
+          <tr><td>Offline</td><td>Any</td><td>Pages load from local files; the map switches to its built-in layout</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- METRICS -->
+<section class="section" style="padding-top:0" id="metrics">
+  <div class="wrap">
+    <div class="section-head"><div><p class="eyebrow">05 · Measurement plan</p><h2 class="display d-lg" style="margin-top:6px">How we’ll know it works</h2>
+      <p class="meta" style="margin-top:6px;max-width:70ch">Our north-star metric is <strong>successful connections</strong>: a visit that ends in a tap-to-call, a directions click, a saved plan or a printed checklist. Once the site is online, we would track these as conversion events in a privacy-friendly, cookieless analytics tool.</p></div></div>
+    <div class="tablewrap">
+      <table class="table">
+        <thead><tr><th>Metric</th><th>Industry term</th><th>Target</th><th>How we measure it</th></tr></thead>
+        <tbody>
+          <tr><td>Visitors who reach a resource</td><td>Conversion rate</td><td>≥ 35% of sessions</td><td>Event tracking on <code>tel:</code> links, Directions, Save and Print</td></tr>
+          <tr><td>People who leave immediately</td><td>Bounce rate</td><td>&lt; 40%</td><td>Single-page sessions under 10 seconds</td></tr>
+          <tr><td>Searches with no results</td><td>Zero-result rate</td><td>&lt; 5%</td><td>Log empty searches to find missing resources and synonyms</td></tr>
+          <tr><td>Can users finish key tasks?</td><td>Task success rate</td><td>≥ 90%</td><td>Moderated usability test: “Find a pantry open today”</td></tr>
+          <tr><td>How long tasks take</td><td>Time on task</td><td>&lt; 60 seconds</td><td>Stopwatch timing during the same usability tests</td></tr>
+          <tr><td>Perceived ease of use</td><td>System Usability Scale (SUS)</td><td>≥ 80 (68 is average)<a class="cite" href="sources.html#s-sus"> [5]</a></td><td>10-question survey after testing</td></tr>
+          <tr><td>Page speed</td><td>Core Web Vitals: LCP · INP · CLS</td><td>&lt; 2.5 s · &lt; 200 ms · &lt; 0.1<a class="cite" href="sources.html#s-cwv"> [4]</a></td><td>Lighthouse and PageSpeed Insights</td></tr>
+          <tr><td>Accessibility</td><td>Lighthouse accessibility score · WCAG 2.2 AA</td><td>≥ 95 · 0 critical issues</td><td>Lighthouse, axe DevTools and a manual screen-reader pass</td></tr>
+          <tr><td>People who come back</td><td>Returning-visitor rate</td><td>≥ 25%</td><td>Repeat sessions within 30 days</td></tr>
+          <tr><td>Accuracy of listings</td><td>Data freshness</td><td>100% checked every 90 days</td><td>“Last checked” date on every resource</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- AI -->
+<section class="section" style="padding-top:0" id="ai">
+  <div class="wrap">
+    <div class="section-head"><div><p class="eyebrow">06 · How AI was used</p><h2 class="display d-lg" style="margin-top:6px">Credit where it’s due</h2></div></div>
+    <div class="card card--pad" style="max-width:78ch"><p class="body">This site was built with Claude, an AI assistant by Anthropic. The student chose the city, the goals and the direction, and reviewed the results. Claude wrote code and draft text, searched for listings, and produced the promo video. AI can be wrong: our fact check found AI-written details that were incorrect, and we fixed them.</p></div>
+  </div>
+</section>
+
+<!-- ACCESSIBILITY -->
+<section class="section" style="padding-top:0" id="accessibility">
+  <div class="wrap">
+    <div class="goal reveal" style="grid-template-columns:1fr">
+      <div>
+        <p class="eyebrow eyebrow--clay">07 · Accessibility statement</p>
+        <h2 class="display d-lg" style="margin-top:7px">Designed with WCAG 2.2 Level AA as the goal</h2>
+        <ul class="featlist" style="margin-top:var(--s4)">
+          <li><span class="tick" aria-hidden="true"><svg class="ico-sm"><use href="#i-check"/></svg></span><span><strong>An Accessibility button on every page</strong> with clearly labeled options, saved between visits: three text sizes, high contrast, an easy-to-read font (Atkinson Hyperlegible, designed for low vision), underlined links, reduced motion and extra spacing.</span></li>
+          <li><span class="tick" aria-hidden="true"><svg class="ico-sm"><use href="#i-check"/></svg></span><span><strong>Read aloud</strong> — any page, or a single listing’s hours and checklist, can be spoken using the device’s built-in voice. No internet needed.</span></li>
+          <li><span class="tick" aria-hidden="true"><svg class="ico-sm"><use href="#i-check"/></svg></span><span><strong>Full keyboard support</strong> with a skip link, visible focus outlines, and Esc to close menus and pop-ups.</span></li>
+          <li><span class="tick" aria-hidden="true"><svg class="ico-sm"><use href="#i-check"/></svg></span><span><strong>Screen-reader labels</strong> on every button, map pin, switch and progress bar, plus live announcements when search results change.</span></li>
+          <li><span class="tick" aria-hidden="true"><svg class="ico-sm"><use href="#i-check"/></svg></span><span><strong>Big, simple controls</strong> — a six-item menu, large tap targets, labeled buttons instead of mystery icons, and a one-tap Call button on every listing.</span></li>
+          <li><span class="tick" aria-hidden="true"><svg class="ico-sm"><use href="#i-check"/></svg></span><span><strong>Color is never the only signal</strong> — open/closed status always has words, and the main text colors measure 4.5:1 contrast or better.</span></li>
+          <li><span class="tick" aria-hidden="true"><svg class="ico-sm"><use href="#i-check"/></svg></span><span><strong>Plain language</strong> in short sentences, with “No ID needed” and Spanish-speaking services clearly marked.</span></li>
+        </ul>
+        <p class="meta" style="margin-top:var(--s4)">Found a barrier? Let a volunteer know through the <a class="link" href="involved.html">Get involved</a> page.</p>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

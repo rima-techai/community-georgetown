@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Civic pulse — CommUnity Georgetown</title>
+<meta name="description" content="Report and confirm neighborhood issues like water leaks, potholes and broken streetlights in Georgetown.">
+<meta name="theme-color" content="#FBF8F3">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..900,0..100,0..1;1,9..144,300..900,0..100,0..1&family=Public+Sans:ital,wght@0,300..800;1,400..600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+<main id="main">
+<section class="section">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a> <span aria-hidden="true">/</span> <span aria-current="page">Civic pulse</span></nav>
+    <div style="max-width:62ch">
+      <p class="eyebrow eyebrow--clay">Civic pulse</p>
+      <h1 class="display d-xl" style="margin-top:var(--s3)">See it. Report it. Confirm it.</h1>
+      <div class="rule-accent"></div>
+      <p class="lede" style="margin-top:var(--s4)">Neighbors flag everyday problems — a leaking pipe, a dark streetlight, a pothole — and confirm each other’s reports so the most-felt issues rise to the top.</p>
+      <p class="micro" style="margin-top:var(--s3)">This is a working prototype. Sample notices are for demonstration, and your reports stay on this device. To send a real report to the city, use <a class="link" href="https://georgetowntexas.gov/askgtx/" target="_blank" rel="noopener">askGTX</a> or call <a class="link" href="tel:5129302489">(512) 930-2489</a>. In an emergency, call 911.</p>
+    </div>
+
+    <div class="pulsegrid" style="margin-top:var(--s6)">
+      <div>
+        <div style="display:flex;gap:var(--s2);flex-wrap:wrap;margin-bottom:var(--s4)" id="kfilter" role="group" aria-label="Filter reports"></div>
+        <div id="reports"></div>
+      </div>
+
+      <form class="card card--pad" id="repform" novalidate aria-labelledby="rep-h">
+        <p class="eyebrow">New report</p>
+        <h2 class="display d-md" id="rep-h" style="margin-top:6px">Report an issue</h2>
+        <div class="stack-4" style="margin-top:var(--s4)">
+          <fieldset class="field" style="border:0;padding:0;margin:0">
+            <legend>What kind of issue?</legend>
+            <div style="display:flex;gap:var(--s2);flex-wrap:wrap;margin-top:6px" id="kindpick"></div>
+          </fieldset>
+          <div class="field"><label for="r-title">What did you see?</label><input class="input" id="r-title" maxlength="90" placeholder="e.g., Water bubbling up through the sidewalk"><span class="err" id="e-title"></span></div>
+          <div class="field"><label for="r-where">Where?</label><input class="input" id="r-where" maxlength="90" placeholder="Nearest address or intersection"><span class="err" id="e-where"></span></div>
+          <button class="btn btn--primary btn--block" type="submit"><svg class="ico-sm" aria-hidden="true"><use href="#i-plus"/></svg> Submit report</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+</main>
+
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/pulse.js"></script>
+<script>
+document.addEventListener('cu-ready', () => {
+  const { $, $$, icon } = CU, K = CU.pulse.KIND;
+  let filter = 'all', pick = 'water';
+  $('#kfilter').innerHTML = [['all', 'All reports']].concat(Object.entries(K).map(([k, v]) => [k, v.label]))
+    .map(([k, l]) => `<button class="chip" type="button" data-k="${k}" aria-pressed="${k === 'all'}">${l}</button>`).join('');
+  $('#kindpick').innerHTML = Object.entries(K).map(([k, v]) => `<button class="chip" type="button" data-pick="${k}" aria-pressed="${k === pick}">${icon(v.icon)} ${v.label}</button>`).join('');
+  const draw = () => CU.pulse.render($('#reports'), 0, filter);
+  $('#kfilter').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (!b) return; filter = b.dataset.k; $$('#kfilter .chip').forEach(c => c.setAttribute('aria-pressed', c === b)); draw(); });
+  $('#kindpick').addEventListener('click', e => { const b = e.target.closest('[data-pick]'); if (!b) return; pick = b.dataset.pick; $$('#kindpick .chip').forEach(c => c.setAttribute('aria-pressed', c === b)); });
+  $('#repform').addEventListener('submit', e => {
+    e.preventDefault(); let first = null;
+    [['title', 'Describe what you saw.'], ['where', 'Add a location so crews can find it.']].forEach(([k, m]) => {
+      const el = $('#r-' + k), bad = el.value.trim().length < 4;
+      el.setAttribute('aria-invalid', bad); el.setAttribute('aria-describedby', 'e-' + k); $('#e-' + k).textContent = bad ? m : '';
+      if (bad && !first) first = el;
+    });
+    if (first) { first.focus(); return; }
+    CU.pulse.add({ id: 'u' + Date.now(), kind: pick, title: $('#r-title').value.trim(), where: $('#r-where').value.trim(), status: 'new', at: Date.now(), confirms: 0 });
+    e.target.reset(); filter = 'all'; $$('#kfilter .chip').forEach(c => c.setAttribute('aria-pressed', c.dataset.k === 'all'));
+    draw(); CU.toast('Report added — neighbors can now confirm it');
+  });
+  draw();
+});
+</script>
+</body>
+</html>

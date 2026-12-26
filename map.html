@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Map — CommUnity Georgetown</title>
+<meta name="description" content="Map of food pantries, clinics, hospitals, schools and services across Georgetown, Texas.">
+<meta name="theme-color" content="#FBF8F3">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..900,0..100,0..1;1,9..144,300..900,0..100,0..1&family=Public+Sans:ital,wght@0,300..800;1,400..600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+<main id="main">
+<section class="section">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a> <span aria-hidden="true">/</span> <span aria-current="page">Map</span></nav>
+    <div style="max-width:58ch;margin-bottom:var(--s6)">
+      <p class="eyebrow eyebrow--clay">Community map</p>
+      <h1 class="display d-xl" style="margin-top:var(--s3)">See what’s near you.</h1>
+      <div class="rule-accent"></div>
+      <p class="lede" style="margin-top:var(--s4)">Pantries, clinics, hospitals, schools and services plotted across Georgetown. Select a pin for hours, directions and what to bring.</p>
+    </div>
+
+    <div class="maplayout">
+      <div class="maprail">
+        <div class="railsearch">
+          <svg class="ico-sm" aria-hidden="true"><use href="#i-search"/></svg>
+          <label for="mapq" class="sr-only">Search the map</label>
+          <input id="mapq" type="search" placeholder="Search places…" autocomplete="off">
+        </div>
+        <p class="eyebrow" style="padding:var(--s3) 12px 2px">Filter by type</p>
+        <div class="railcats" id="railcats" role="group" aria-label="Filter map by type"></div>
+        <div class="card card--pad" style="margin-top:auto;background:var(--sand);border-color:var(--sand-deep);padding:var(--s4)">
+          <p class="eyebrow" style="margin-bottom:5px">Tip</p>
+          <p class="micro" style="color:var(--ink-2)">Every pin is a button. Use <kbd style="font:inherit;font-weight:700">Tab</kbd> to move between them and <kbd style="font:inherit;font-weight:700">Enter</kbd> to open.</p>
+        </div>
+      </div>
+
+      <div class="mapcanvas" id="canvas">
+        <div id="map" aria-label="Map of Georgetown resources"></div>
+        <span class="offline-note" id="offline" hidden>
+          <svg class="ico-sm" aria-hidden="true"><use href="#i-layers"/></svg> Offline map — showing built-in layout
+        </span>
+        <div class="mapzoom" id="fbzoom" hidden>
+          <div class="grp"><button type="button" aria-label="Recenter map" id="recenter"><svg class="ico-sm" aria-hidden="true"><use href="#i-target"/></svg></button></div>
+        </div>
+        <div class="placesheet" id="sheet" hidden aria-live="polite"></div>
+        <p class="attrib" id="attrib">Map data &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors</p>
+      </div>
+    </div>
+
+    <p class="meta" style="margin-top:var(--s4);max-width:78ch">
+      <strong style="color:var(--ink)">Why two map modes.</strong> The competition guidelines warn that venue internet may be unreliable.
+      If the online map tiles cannot load (or a tile server blocks the request), the page switches to a built-in schematic map automatically — same pins, same place card,
+      same keyboard controls, no network required. Hotlines without a public address (such as Hope Alliance and 988) are listed in the
+      <a class="link" href="directory.html?cat=crisis">directory</a> instead of on the map. Pin positions are approximate.
+    </p>
+  </div>
+</section>
+</main>
+
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+document.addEventListener('cu-ready', () => {
+  const { $, $$, RESOURCES, CATS, icon, esc } = CU;
+  const PLACES = RESOURCES.filter(r => r.lat);
+  let cat = 'all', q = '', selected = null, mode = 'leaflet', lmap, markers = {};
+  const COLOR = { moss: 'mp-moss', clay: 'mp-clay', indigo: 'mp-indigo', ochre: 'mp-ochre', rust: 'mp-rust' };
+
+  /* Rail filters */
+  $('#railcats').innerHTML = [['all', 'All places', 'i-globe', 'var(--ink-2)', PLACES.length]]
+    .concat(Object.entries(CATS).map(([k, c]) => [k, c.label, c.icon, `var(--${c.color})`, PLACES.filter(r => r.cat === k).length]).filter(x => x[4]))
+    .map(([k, l, ic, col, n]) => `<button class="railcat" type="button" data-cat="${k}" aria-pressed="${k === 'all'}" style="--catcolor:${col}">${icon(ic, 'ico')} ${l.replace('&', '&amp;')} <span class="n">${n}</span></button>`).join('');
+
+  const visible = r => (cat === 'all' || r.cat === cat) && (!q || (r.name + ' ' + r.type + ' ' + (r.tags || []).join(' ')).toLowerCase().includes(q));
+  const pinHTML = r => `<button class="mappin ${COLOR[CATS[r.cat].color]}" type="button" data-pin="${r.id}" aria-pressed="${selected === r.id}" aria-label="${esc(r.name)}, ${esc(r.type)}">${icon(CATS[r.cat].icon)}</button>`;
+
+  /* Place sheet */
+  function showSheet(id) {
+    selected = id; const r = CU.byId(id), st = CU.status(r), sh = $('#sheet');
+    sh.hidden = false;
+    sh.innerHTML = `
+      <div class="placesheet-head">
+        <button class="dialog-close" type="button" aria-label="Close place card" id="sheetclose">${icon('i-close')}</button>
+        <div style="display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-bottom:7px;padding-right:34px">
+          <span class="cat-label"><span class="swatch" style="background:var(--${CATS[r.cat].color})"></span> ${esc(r.type)}</span>
+          <span class="pill pill--${st.cls}"><span class="dot" aria-hidden="true"></span>${st.label}</span>
+        </div>
+        <h2 class="display d-md">${esc(r.name)}</h2>
+      </div>
+      <div class="placesheet-body meta">
+        <div style="display:flex;gap:8px">${icon('i-pin')} ${esc(r.address)}</div>
+        <div style="display:flex;gap:8px">${icon('i-phone')} <a href="tel:${r.phone.replace(/[^\d]/g, '')}" style="color:var(--indigo);font-weight:600">${esc(r.phone)}</a></div>
+        <div style="display:flex;gap:8px;color:var(--indigo)">${icon('i-bus')} ${esc(r.transit)}</div>
+      </div>
+      <div class="placesheet-foot">
+        <button class="btn btn--primary btn--sm" type="button" data-open="${r.id}">What to bring</button>
+        <a class="btn btn--ghost btn--sm" href="${CU.directions(r)}" target="_blank" rel="noopener">Directions ${icon('i-external')}</a>
+        <button class="btn btn--ghost btn--sm savebtn" type="button" data-save="${r.id}" aria-pressed="false">${icon('i-bookmark')}</button>
+      </div>`;
+    $('#sheetclose').addEventListener('click', () => { sh.hidden = true; selected = null; draw(); });
+    CU.plan.sync(); draw();
+    if (mode === 'leaflet' && lmap) lmap.panTo([r.lat, r.lng], { animate: true });
+    history.replaceState(null, '', '#' + id);
+  }
+
+  /* ---- Leaflet mode ---- */
+  /* Tile providers, tried in order. The OpenStreetMap.org tile server refuses
+     requests from pages opened as local files (HTTP 403), so we use Esri's
+     street map tiles (built partly on OpenStreetMap data); if every provider fails, the
+     built-in offline map takes over. */
+  const PROVIDERS = [
+    { url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', sub: '',
+      credit: 'Tiles &copy; Esri &mdash; Esri, HERE, Garmin, &copy; OpenStreetMap contributors, and the GIS user community' }
+  ];
+  /* These two offices are next door to each other; nudge one pin so both can be tapped. */
+  const NUDGE = { fia: 30, wic: 14, stdavids: -14, caring: 30 };
+  let tilesOk = false, tileErrs = 0, prov = 0, layer = null, watchdog;
+  function useProvider(i) {
+    if (layer) lmap.removeLayer(layer);
+    tilesOk = false; tileErrs = 0; prov = i;
+    const p = PROVIDERS[i];
+    $('#attrib').innerHTML = p.credit;
+    layer = L.tileLayer(p.url, { maxZoom: 18, subdomains: p.sub || 'abc', attribution: '' })
+      .on('tileload', () => { tilesOk = true; })
+      .on('tileerror', () => { if (++tileErrs >= 3 && !tilesOk) next(); })
+      .addTo(lmap);
+    clearTimeout(watchdog); watchdog = setTimeout(() => { if (!tilesOk) next(); }, 7000);
+  }
+  function next() { if (prov + 1 < PROVIDERS.length) useProvider(prov + 1); else fallback(true); }
+  function startLeaflet() {
+    lmap = L.map('map', { zoomControl: false, scrollWheelZoom: false }).setView([30.647, -97.688], 13);
+    L.control.zoom({ position: 'bottomright' }).addTo(lmap);
+    useProvider(0);
+    lmap.on('click', () => { $('#sheet').hidden = true; selected = null; draw(); });
+    window.addEventListener('offline', () => { if (!tilesOk) fallback(); });
+    draw();
+  }
+
+  /* ---- Offline schematic mode ---- */
+  const B = { n: 30.690, s: 30.612, w: -97.728, e: -97.652 };
+  const px = (lat, lng) => [((lng - B.w) / (B.e - B.w)) * 100, ((B.n - lat) / (B.n - B.s)) * 100];
+  function fallback(force) {
+    if (mode === 'svg' || tilesOk || (!force && document.querySelector('.leaflet-tile-loaded'))) return; mode = 'svg';
+    clearTimeout(watchdog);
+    if (lmap) { lmap.remove(); lmap = null; }
+    $('#offline').hidden = false; $('#fbzoom').hidden = false;
+    $('#attrib').textContent = 'Built-in schematic map · not to scale';
+    const X = lng => ((lng - B.w) / (B.e - B.w)) * 1000, Y = lat => ((B.n - lat) / (B.n - B.s)) * 620;
+    $('#map').innerHTML = `
+      <svg viewBox="0 0 1000 620" preserveAspectRatio="none" style="width:100%;height:100%;display:block" aria-hidden="true">
+        <rect width="1000" height="620" fill="#F4EDE2"/>
+        <path d="M${X(-97.728)} ${Y(30.668)}L${X(-97.703)} ${Y(30.657)}L${X(-97.693)} ${Y(30.6475)}L${X(-97.68)} ${Y(30.646)}L${X(-97.667)} ${Y(30.648)}L${X(-97.652)} ${Y(30.652)}" stroke="#CBDDE4" stroke-width="14" fill="none" stroke-linejoin="round"/>
+        <path d="M${X(-97.6785)} ${Y(30.612)}L${X(-97.6765)} ${Y(30.645)}L${X(-97.6676)} ${Y(30.6634)}L${X(-97.664)} ${Y(30.672)}" stroke="#FCF8F1" stroke-width="9" fill="none" stroke-linejoin="round"/>
+        <path d="M${X(-97.679)} ${Y(30.645)}L${X(-97.6888)} ${Y(30.6598)}L${X(-97.7175)} ${Y(30.6829)}L${X(-97.728)} ${Y(30.69)}" stroke="#F2DCB4" stroke-width="11" fill="none" stroke-linejoin="round"/>
+        <path d="M0 ${Y(30.6333)}H1000" stroke="#F2DCB4" stroke-width="11"/>
+        <path d="M${X(-97.692)} ${Y(30.612)}L${X(-97.6912)} ${Y(30.6326)}L${X(-97.6804)} ${Y(30.649)}L${X(-97.6683)} ${Y(30.667)}L${X(-97.659)} ${Y(30.69)}" stroke="#E8C79B" stroke-width="18" fill="none" stroke-linejoin="round"/>
+        <g font-family="Public Sans,sans-serif" font-weight="750" font-size="11" fill="#6B4D24">
+          <text x="${X(-97.6905)}" y="${Y(30.6145)}">INTERSTATE 35</text>
+          <text x="${X(-97.726)}" y="${Y(30.6333) - 12}">UNIVERSITY AVE · SH 29</text>
+          <text x="${X(-97.712)}" y="${Y(30.671)}">WILLIAMS DR</text>
+          <text x="${X(-97.6655)}" y="${Y(30.656)}">N AUSTIN AVE</text>
+          <text x="${X(-97.722)}" y="${Y(30.657)}" fill="#3F5F6B">SAN GABRIEL RIVER</text>
+        </g>
+        <text x="${X(-97.674)}" y="${Y(30.6385)}" font-family="Fraunces,Georgia,serif" font-size="18" font-weight="700" fill="#5C4A3A">Downtown</text>
+      </svg>`;
+    draw();
+  }
+  $('#recenter') && $('#recenter').addEventListener('click', () => { selected = null; $('#sheet').hidden = true; draw(); });
+
+  function draw() {
+    const list = PLACES.filter(visible);
+    if (mode === 'leaflet' && lmap) {
+      Object.values(markers).forEach(m => m.remove()); markers = {};
+      list.forEach(r => {
+        const m = L.marker([r.lat, r.lng], { icon: L.divIcon({ className: 'leafpin', html: pinHTML(r), iconSize: [34, 34], iconAnchor: [17 - (NUDGE[r.id] || 0), 17] }), keyboard: false, title: r.name }).addTo(lmap);
+        markers[r.id] = m;
+      });
+    } else if (mode === 'svg') {
+      $$('#canvas > .mappin').forEach(p => p.remove());
+      $('#canvas').insertAdjacentHTML('beforeend', list.map(r => { const [x, y] = px(r.lat, r.lng); return pinHTML(r).replace('<button ', `<button style="left:calc(${x}% + ${NUDGE[r.id] || 0}px);top:${y}%" `); }).join(''));
+    }
+  }
+
+  document.addEventListener('click', e => {
+    const p = e.target.closest('[data-pin]'); if (p) { e.stopPropagation(); showSheet(p.dataset.pin); }
+  }, true);
+  $('#railcats').addEventListener('click', e => {
+    const b = e.target.closest('[data-cat]'); if (!b) return;
+    cat = b.dataset.cat; $$('#railcats .railcat').forEach(x => x.setAttribute('aria-pressed', x === b)); draw();
+    if (lmap) { const pts = PLACES.filter(visible).map(r => [r.lat, r.lng]); if (pts.length) lmap.fitBounds(pts, { padding: [50, 50], maxZoom: 14 }); }
+  });
+  $('#mapq').addEventListener('input', e => { q = e.target.value.trim().toLowerCase(); draw(); });
+
+  if (window.L && navigator.onLine !== false && !/offline/.test(location.search)) startLeaflet(); else fallback();
+  const h = location.hash.slice(1); if (h && CU.byId(h) && CU.byId(h).lat) setTimeout(() => showSheet(h), 300);
+});
+</script>
+</body>
+</html>

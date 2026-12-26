@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ready Check — CommUnity Georgetown</title>
+<meta name="description" content="Check which Georgetown places you are ready to visit, based on the documents you have and when you plan to go.">
+<meta name="theme-color" content="#FBF8F3">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..900,0..100,0..1;1,9..144,300..900,0..100,0..1&family=Public+Sans:ital,wght@0,300..800;1,400..600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+<main id="main">
+<section class="section">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a> <span aria-hidden="true">/</span> <span aria-current="page">Ready Check</span></nav>
+    <div style="max-width:60ch">
+      <p class="eyebrow eyebrow--clay">Ready Check</p>
+      <h1 class="display d-xl" style="margin-top:var(--s3)">Will this trip work?</h1>
+      <p class="lede" style="margin-top:var(--s3)">Find out before you leave home. Your answers stay on this page and are not saved.</p>
+    </div>
+
+    <div class="card card--pad readyform">
+      <fieldset>
+        <legend>1. What do you have?</legend>
+        <div class="doclist" id="docs"></div>
+      </fieldset>
+      <div class="rf-row">
+        <fieldset>
+          <legend>2. When are you going?</legend>
+          <div style="display:flex;gap:var(--s2);flex-wrap:wrap;align-items:center">
+            <button class="chip" type="button" id="w-now" aria-pressed="true">Right now</button>
+            <label class="sr-only" for="w-at">Pick a day and time</label>
+            <input class="input" type="datetime-local" id="w-at" style="width:auto">
+          </div>
+        </fieldset>
+        <div class="field"><label for="w-cat">3. What for?</label><select class="select" id="w-cat"></select></div>
+      </div>
+    </div>
+
+    <p class="body" id="r-sum" role="status" style="margin:var(--s6) 0 var(--s4)"></p>
+    <div id="r-out"></div>
+    <p class="meta" style="margin-top:var(--s5);max-width:70ch">Ready Check compares your answers with what each place publishes. It can’t promise you will be served, and holiday hours may differ. Please call before a long trip.</p>
+  </div>
+</section>
+</main>
+
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script>
+document.addEventListener('cu-ready', () => {
+  const { $, $$, RESOURCES, CATS, DOCS, icon, esc } = CU;
+  const have = new Set(); let at = null;
+  const q = new URLSearchParams(location.search);
+  (q.get('have') || '').split(',').forEach(d => { if (DOCS[d]) have.add(d); });
+
+  $('#docs').innerHTML = Object.entries(DOCS).map(([k, d]) => `
+    <button type="button" class="doc" data-doc="${k}" aria-pressed="${have.has(k)}">
+      <span class="dbox" aria-hidden="true">${icon('i-check')}</span><span><b>${d.label}</b><small>${d.hint}</small></span></button>`).join('');
+  $('#w-cat').innerHTML = '<option value="all">Anything</option>' + Object.entries(CATS).map(([k, c]) => `<option value="${k}">${esc(c.label)}</option>`).join('');
+  if (CATS[q.get('cat')]) $('#w-cat').value = q.get('cat');
+
+  const GROUPS = [
+    ['go', 'Ready to go', 'Open then, and you have what they ask for.', 'i-check'],
+    ['miss', 'Missing something', 'Here is what each place asks for that you don’t have yet.', 'i-alert'],
+    ['shut', 'You have what you need, but it’s closed then', 'Pick another time.', 'i-clock'],
+    ['call', 'Call first', 'We couldn’t confirm their hours or document list, so we won’t guess.', 'i-phone']
+  ];
+
+  /* Decide which group a place belongs to */
+  function judge(r, when) {
+    const missing = (r.needs || []).filter(d => !have.has(d));
+    const st = CU.status(r, when), noHours = !r.always && !r.hours;
+    const docs = missing.map(d => DOCS[d].label).join(', ');
+    if (missing.length) return { g: 'miss', why: `Still need: ${docs}${noHours ? ' · call for hours' : ''}` };
+    if (r.needs === null) return { g: 'call', why: r.hoursNote || 'Ask what to bring' };
+    if (noHours) return { g: 'call', why: `You have the documents they list. ${r.hoursNote || 'Call for hours.'}` };
+    if (!st.open) return { g: 'shut', why: st.label };
+    return { g: 'go', why: st.label + (r.id === 'caring' ? ' · bring your Caring Card' : '') };
+  }
+
+  function render() {
+    const when = at || new Date(), cat = $('#w-cat').value;
+    const rows = RESOURCES.filter(r => cat === 'all' || r.cat === cat).map(r => ({ r, j: judge(r, when) }));
+    const n = g => rows.filter(x => x.j.g === g).length;
+    const t = at ? at.toLocaleString([], { weekday: 'long', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : 'right now';
+    $('#r-sum').innerHTML = `<strong style="color:var(--ink)">${n('go')} ${n('go') === 1 ? 'place or help line is' : 'places and help lines are'} ready for you</strong> ${at ? 'on ' : ''}${esc(t)}.`;
+    $('#r-out').innerHTML = GROUPS.map(([g, title, sub, ic]) => {
+      const l = rows.filter(x => x.j.g === g); if (!l.length) return '';
+      return `<section class="rgroup rg-${g}"><h2 class="display d-md">${icon(ic, 'ico')} ${title} <span class="chip-n">${l.length}</span></h2><p class="meta">${sub}</p>
+        <ul>${l.map(({ r, j }) => `<li><div><b>${esc(r.name)}</b><span class="meta">${esc(j.why)}</span></div>
+          <div class="rbtns"><button class="btn btn--ghost btn--sm" type="button" data-open="${r.id}" aria-label="Details for ${esc(r.name)}">Details</button>
+          <a class="btn btn--ghost btn--sm" href="tel:${r.phone.replace(/[^\d]/g, '')}" aria-label="Call ${esc(r.name)}">${icon('i-phone')} Call</a></div></li>`).join('')}</ul></section>`;
+    }).join('');
+  }
+
+  $('#docs').addEventListener('click', e => {
+    const b = e.target.closest('[data-doc]'); if (!b) return;
+    const k = b.dataset.doc; have.has(k) ? have.delete(k) : have.add(k);
+    b.setAttribute('aria-pressed', have.has(k)); render();
+  });
+  const setAt = v => { const d = new Date(v); at = v && !isNaN(d) ? d : null; $('#w-now').setAttribute('aria-pressed', !at); render(); };
+  $('#w-at').addEventListener('input', e => setAt(e.target.value));
+  $('#w-now').addEventListener('click', () => { $('#w-at').value = ''; setAt(''); });
+  $('#w-cat').addEventListener('change', render);
+  if (q.get('at')) { $('#w-at').value = q.get('at'); setAt(q.get('at')); } else render();
+});
+</script>
+</body>
+</html>

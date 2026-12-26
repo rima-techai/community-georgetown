@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Directory — CommUnity Georgetown</title>
+<meta name="description" content="Search every community resource in Georgetown, Texas by need, cost, documents required and hours.">
+<meta name="theme-color" content="#FBF8F3">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..900,0..100,0..1;1,9..144,300..900,0..100,0..1&family=Public+Sans:ital,wght@0,300..800;1,400..600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+<main id="main">
+<section class="section">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a> <span aria-hidden="true">/</span> <span aria-current="page">Directory</span></nav>
+    <div style="max-width:60ch">
+      <p class="eyebrow eyebrow--clay">Community directory</p>
+      <h1 class="display d-xl" style="margin-top:var(--s3)">Every resource in Georgetown.</h1>
+      <div class="rule-accent"></div>
+      <p class="lede" style="margin-top:var(--s4)">
+        Schools, hospitals, pantries, groceries and crisis support — each with hours,
+        directions and exactly which documents to bring.
+      </p>
+    </div>
+
+    <div class="stack-4" style="margin-top:var(--s6)">
+      <div class="searchfield" role="search">
+        <svg class="ico" aria-hidden="true"><use href="#i-search"/></svg>
+        <label for="q" class="sr-only">Search resources</label>
+        <input id="q" type="search" placeholder="Try “pantry”, “doctor”, “rent” or “rides”" autocomplete="off">
+      </div>
+
+      <div style="display:flex;gap:var(--s2);flex-wrap:wrap" id="chips" role="group" aria-label="Filter by category"></div>
+
+      <details class="morefilters" id="more">
+        <summary>More filters <span class="fcount" id="fcount" hidden>0</span></summary>
+        <div class="mf-body">
+        <div class="toggles" role="group" aria-label="More filters">
+          <label><input type="checkbox" id="f-free"> Free only</label>
+          <label><input type="checkbox" id="f-noid"> No photo ID required</label>
+          <label><input type="checkbox" id="f-open"> Open right now</label>
+          <label><input type="checkbox" id="f-es"> Spanish spoken</label>
+        </div>
+        <label class="meta" style="display:inline-flex;gap:8px;align-items:center">Sort
+          <select id="sort" class="select" style="width:auto;padding:8px 12px;font-size:14px">
+            <option value="open">Open now first</option>
+            <option value="az">Name A–Z</option>
+            <option value="cat">Category</option>
+          </select>
+        </label>
+        </div>
+      </details>
+
+      <div class="resultsbar">
+        <p class="body" id="count" aria-live="polite"></p>
+        <button class="btn btn--ghost btn--sm" type="button" id="reset">Clear filters</button>
+      </div>
+    </div>
+
+    <div class="resgrid" id="results" style="margin-top:var(--s5)"></div>
+  </div>
+</section>
+</main>
+
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script>
+document.addEventListener('cu-ready', () => {
+  const { $, $$, RESOURCES, CATS, icon, esc } = CU;
+  const params = new URLSearchParams(location.search);
+  const state = { q: params.get('q') || '', cat: params.get('cat') || 'all' };
+  if (!CATS[state.cat]) state.cat = 'all';
+  $('#q').value = state.q;
+  if (params.get('now')) $('#f-open').checked = true;
+
+  $('#chips').innerHTML = [['all', 'All', 'i-globe', RESOURCES.length]]
+    .concat(Object.entries(CATS).map(([k, c]) => [k, c.short, c.icon, RESOURCES.filter(r => r.cat === k).length]))
+    .map(([k, l, ic, n]) => `<button class="chip" type="button" data-cat="${k}" aria-pressed="${k === state.cat}">${k === 'all' ? '' : icon(ic)} ${l} <span class="chip-n">${n}</span></button>`).join('');
+
+  const norm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  function matches(r, q) {
+    if (!q) return true;
+    const hay = norm([r.name, r.type, r.blurb, r.address, (r.tags || []).join(' '), (r.also || []).join(' '), CATS[r.cat].label].join(' '));
+    return norm(q).split(/\s+/).filter(Boolean).every(w => hay.includes(w));
+  }
+
+  function render() {
+    const f = { free: $('#f-free').checked, noid: $('#f-noid').checked, open: $('#f-open').checked, es: $('#f-es').checked };
+    let list = RESOURCES.filter(r =>
+      (state.cat === 'all' || r.cat === state.cat) && matches(r, state.q) &&
+      (!f.free || r.free) && (!f.noid || r.noId) && (!f.open || CU.status(r).open) &&
+      (!f.es || (r.lang || []).some(l => /Spanish|Interpret/.test(l))));
+    const s = $('#sort').value;
+    list.sort((a, b) => s === 'az' ? a.name.localeCompare(b.name)
+      : s === 'cat' ? a.cat.localeCompare(b.cat) || a.name.localeCompare(b.name)
+      : (CU.status(b).open - CU.status(a).open) || a.name.localeCompare(b.name));
+
+    const bits = [];
+    if (state.cat !== 'all') bits.push(CATS[state.cat].label.toLowerCase());
+    if (state.q) bits.push(`“${esc(state.q)}”`);
+    if (f.free) bits.push('free'); if (f.noid) bits.push('no photo ID'); if (f.open) bits.push('open now'); if (f.es) bits.push('Spanish');
+    $('#count').innerHTML = `<strong style="color:var(--ink)">${list.length} resource${list.length === 1 ? '' : 's'}</strong>${bits.length ? ' match ' + bits.join(' · ') : ' in Georgetown'}`;
+    $('#reset').hidden = !bits.length;
+    const nf = [f.free, f.noid, f.open, f.es].filter(Boolean).length;
+    $('#fcount').hidden = !nf; $('#fcount').textContent = nf;
+
+    $('#results').innerHTML = list.length ? list.map(CU.card).join('')
+      : `<div class="empty" style="grid-column:1/-1">${icon('i-search', 'ico-lg')}
+          <h2 class="display d-md">Nothing matches those filters.</h2>
+          <p class="body" style="margin-top:8px">Try fewer filters, or call <a class="link" href="tel:211">2-1-1</a> — a specialist can search every program in Texas for you.</p>
+          <button class="btn btn--primary btn--sm" type="button" style="margin-top:var(--s4)" onclick="document.getElementById('reset').click()">Clear filters</button></div>`;
+    CU.plan.sync(); CU.reveal();
+
+    const u = new URLSearchParams(); if (state.q) u.set('q', state.q); if (state.cat !== 'all') u.set('cat', state.cat);
+    history.replaceState(null, '', location.pathname + (u.toString() ? '?' + u : ''));
+  }
+
+  let t; $('#q').addEventListener('input', e => { clearTimeout(t); t = setTimeout(() => { state.q = e.target.value.trim(); render(); }, 140); });
+  $('#chips').addEventListener('click', e => {
+    const b = e.target.closest('[data-cat]'); if (!b) return;
+    state.cat = b.dataset.cat;
+    $$('#chips .chip').forEach(c => c.setAttribute('aria-pressed', c === b));
+    render();
+  });
+  $$('.toggles input, #sort').forEach(i => i.addEventListener('change', render));
+  $('#reset').addEventListener('click', () => {
+    state.q = ''; state.cat = 'all'; $('#q').value = '';
+    $$('.toggles input').forEach(i => i.checked = false);
+    $$('#chips .chip').forEach(c => c.setAttribute('aria-pressed', c.dataset.cat === 'all'));
+    render(); $('#q').focus();
+  });
+  render();
+});
+</script>
+</body>
+</html>

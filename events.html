@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Food drives &amp; events — CommUnity Georgetown</title>
+<meta name="description" content="Upcoming food drives, mobile pantries, workshops and volunteer events in Georgetown, Texas.">
+<meta name="theme-color" content="#FBF8F3">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..900,0..100,0..1;1,9..144,300..900,0..100,0..1&family=Public+Sans:ital,wght@0,300..800;1,400..600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+<main id="main">
+<section class="section">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a> <span aria-hidden="true">/</span> <span aria-current="page">Food drives &amp; events</span></nav>
+    <div style="max-width:62ch">
+      <p class="eyebrow eyebrow--clay">Community calendar</p>
+      <h1 class="display d-xl" style="margin-top:var(--s3)">Food drives, pantries &amp; ways to pitch in.</h1>
+      <div class="rule-accent"></div>
+      <p class="lede" style="margin-top:var(--s4)">Free events happening across Georgetown over the next few weeks. Add any of them to your phone’s calendar in one tap.</p>
+      <p class="micro" style="margin-top:var(--s3)">Listings marked “Example” are demonstration events. Always confirm with the organizer.</p>
+    </div>
+
+    <div style="display:flex;gap:var(--s2);flex-wrap:wrap;margin-top:var(--s6)" id="kinds" role="group" aria-label="Filter events"></div>
+    <div class="stack-3" id="events" style="margin-top:var(--s5)"></div>
+  </div>
+</section>
+
+<section class="section" style="padding-top:0" id="host">
+  <div class="wrap">
+    <div class="freeband">
+      <div>
+        <p class="eyebrow eyebrow--clay">Host a drive</p>
+        <h2 class="display d-lg" style="margin-top:7px">Running a collection? Put it on the calendar.</h2>
+        <p class="body" style="margin-top:var(--s3);max-width:52ch">Schools, faith groups, clubs and neighbors can post a food, coat or supply drive here. Your event appears in the list above right away on this device — in the full launch, a volunteer would verify it before it goes public.</p>
+        <ul class="featlist" style="margin-top:var(--s4)">
+          <li><span class="tick" aria-hidden="true"><svg class="ico-sm"><use href="#i-check"/></svg></span><span><strong>Most-needed items:</strong> canned protein, peanut butter, rice, cereal, diapers and baby formula.</span></li>
+          <li><span class="tick" aria-hidden="true"><svg class="ico-sm"><use href="#i-check"/></svg></span><span><strong>Drop donations</strong> at The Caring Place, 2000 Railroad Ave.</span></li>
+        </ul>
+      </div>
+      <form class="card card--pad" id="hostform" novalidate>
+        <div class="formgrid">
+          <div class="field full"><label for="h-title">Event name</label><input class="input" id="h-title" required maxlength="80" placeholder="e.g., Eagles canned food drive"><span class="err" id="e-title"></span></div>
+          <div class="field full"><label for="h-org">Hosted by</label><input class="input" id="h-org" required maxlength="60" placeholder="School, club or group name"><span class="err" id="e-org"></span></div>
+          <div class="field"><label for="h-date">Date</label><input class="input" id="h-date" type="date" required><span class="err" id="e-date"></span></div>
+          <div class="field"><label for="h-time">Start time</label><input class="input" id="h-time" type="time" required value="10:00"><span class="err" id="e-time"></span></div>
+          <div class="field full"><label for="h-where">Location</label><input class="input" id="h-where" required maxlength="90" placeholder="Street address in Georgetown"><span class="err" id="e-where"></span></div>
+          <div class="field full"><label for="h-kind">Type</label>
+            <select class="select" id="h-kind"><option value="drive">Collection drive</option><option value="food">Food distribution</option><option value="volunteer">Volunteer day</option><option value="jobs">Workshop</option><option value="health">Health event</option></select></div>
+        </div>
+        <button class="btn btn--primary btn--block" type="submit" style="margin-top:var(--s4)"><svg class="ico-sm" aria-hidden="true"><use href="#i-plus"/></svg> Post my event</button>
+      </form>
+    </div>
+  </div>
+</section>
+</main>
+
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script>
+document.addEventListener('cu-ready', () => {
+  const { $, $$, icon, esc } = CU;
+  const KINDS = { all: 'All events', food: 'Food distribution', drive: 'Collection drives', volunteer: 'Volunteer', jobs: 'Workshops', health: 'Health' };
+  let kind = 'all';
+  $('#kinds').innerHTML = Object.entries(KINDS).map(([k, l]) => `<button class="chip" type="button" data-kind="${k}" aria-pressed="${k === 'all'}">${l}</button>`).join('');
+
+  function all() {
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const sample = CU.SAMPLE_EVENTS.map(e => { const d = new Date(today); d.setDate(d.getDate() + e.dayOffset); return Object.assign({}, e, { date: d, sample: true }); });
+    const mine = CU.store.get('events', []).map(e => Object.assign({}, e, { date: new Date(e.date + 'T00:00') })).filter(e => e.date >= today);
+    return mine.concat(sample).sort((a, b) => a.date - b.date);
+  }
+
+  function ics(e) {
+    const [hh, mm] = (e.time24 || to24(e.time)).split(':');
+    const d = new Date(e.date); d.setHours(+hh, +mm);
+    const f = x => x.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+    const end = new Date(d.getTime() + 2 * 3600000);
+    const body = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//CommUnity Georgetown//EN', 'BEGIN:VEVENT', 'UID:' + e.id + '@community-roundrock',
+      'DTSTAMP:' + f(new Date()), 'DTSTART:' + f(d), 'DTEND:' + f(end), 'SUMMARY:' + e.title, 'LOCATION:' + e.where, 'DESCRIPTION:Hosted by ' + e.org, 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([body], { type: 'text/calendar' }));
+    a.download = e.title.replace(/[^\w]+/g, '-').toLowerCase() + '.ics'; a.click();
+    CU.toast('Calendar file created — open it to add the event');
+  }
+  function to24(t) { const m = t.match(/(\d+):(\d+)\s*(AM|PM)/i); if (!m) return '10:00'; let h = +m[1] % 12; if (/pm/i.test(m[3])) h += 12; return h + ':' + m[2]; }
+
+  function render() {
+    const list = all().filter(e => kind === 'all' || e.kind === kind);
+    $('#events').innerHTML = list.length ? list.map(e => `
+      <article class="card eventrow reveal">
+        <div class="datebox" aria-hidden="true"><small>${e.date.toLocaleDateString([], { month: 'short' })}</small><b>${e.date.getDate()}</b><small style="letter-spacing:.06em">${e.date.toLocaleDateString([], { weekday: 'short' })}</small></div>
+        <div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:5px">
+            <span class="pill pill--${e.sample ? 'closed' : 'free'}">${e.sample ? 'Example' : 'Posted by you'}</span>
+            ${e.noId ? '<span class="pill pill--open">No ID needed</span>' : ''}
+            <span class="pill pill--soon">${esc(KINDS[e.kind] || 'Event')}</span>
+          </div>
+          <h2 class="display d-md">${esc(e.title)}</h2>
+          <p class="meta" style="margin-top:4px">${e.date.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' })} · ${esc(e.time)} · ${esc(e.org)}</p>
+          <p class="meta" style="display:flex;gap:6px;align-items:center;margin-top:2px">${icon('i-pin')} ${esc(e.where)}</p>
+        </div>
+        <div style="display:flex;gap:var(--s2);flex-wrap:wrap">
+          <button class="btn btn--ghost btn--sm" type="button" data-ics="${e.id}">${icon('i-calendar')} Add to calendar</button>
+          ${e.sample ? '' : `<button class="btn btn--ghost btn--sm" type="button" data-del="${e.id}" aria-label="Delete ${esc(e.title)}">${icon('i-trash')}</button>`}
+        </div>
+      </article>`).join('')
+      : `<div class="empty">${icon('i-calendar', 'ico-lg')}<p class="body">No events of this type yet. <a class="link" href="#host">Host one?</a></p></div>`;
+    CU.reveal();
+  }
+
+  $('#kinds').addEventListener('click', e => { const b = e.target.closest('[data-kind]'); if (!b) return; kind = b.dataset.kind; $$('#kinds .chip').forEach(c => c.setAttribute('aria-pressed', c === b)); render(); });
+  $('#events').addEventListener('click', e => {
+    const i = e.target.closest('[data-ics]'); if (i) ics(all().find(x => x.id === i.dataset.ics));
+    const d = e.target.closest('[data-del]'); if (d) { CU.store.set('events', CU.store.get('events', []).filter(x => x.id !== d.dataset.del)); render(); CU.toast('Event removed'); }
+  });
+
+  /* Host form with inline validation */
+  const tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate() + 1);
+  $('#h-date').min = tomorrow.toLocaleDateString('en-CA');
+  $('#hostform').addEventListener('submit', ev => {
+    ev.preventDefault();
+    const fields = { title: 'Give your event a name.', org: 'Tell people who is hosting.', date: 'Choose a date from tomorrow onward.', time: 'Choose a start time.', where: 'Add a location so people can find you.' };
+    let first = null;
+    Object.entries(fields).forEach(([k, msg]) => {
+      const el = $('#h-' + k); let bad = !el.value.trim();
+      if (k === 'date' && el.value && el.value < el.min) bad = true;
+      el.setAttribute('aria-invalid', bad); el.setAttribute('aria-describedby', 'e-' + k);
+      $('#e-' + k).textContent = bad ? msg : '';
+      if (bad && !first) first = el;
+    });
+    if (first) { first.focus(); return; }
+    const t = $('#h-time').value, [h, m] = t.split(':').map(Number);
+    const ev2 = { id: 'u' + Date.now(), title: $('#h-title').value.trim(), org: $('#h-org').value.trim(), date: $('#h-date').value,
+      time: `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h >= 12 ? 'PM' : 'AM'}`, time24: t, where: $('#h-where').value.trim(), kind: $('#h-kind').value };
+    CU.store.set('events', [ev2].concat(CU.store.get('events', [])));
+    ev.target.reset(); $('#h-time').value = '10:00';
+    kind = 'all'; $$('#kinds .chip').forEach(c => c.setAttribute('aria-pressed', c.dataset.kind === 'all'));
+    render(); CU.toast('Your event is on the calendar');
+    document.getElementById('events').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  render();
+});
+</script>
+</body>
+</html>

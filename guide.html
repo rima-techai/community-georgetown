@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>30-second guide — CommUnity Georgetown</title>
+<meta name="description" content="Answer three questions and get a short, matched list of Georgetown resources with hours and requirements.">
+<meta name="theme-color" content="#FBF8F3">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..900,0..100,0..1;1,9..144,300..900,0..100,0..1&family=Public+Sans:ital,wght@0,300..800;1,400..600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+<main id="main">
+<section class="section">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a> <span aria-hidden="true">/</span> <span aria-current="page">30-second guide</span></nav>
+    <div class="wizard">
+      <p class="eyebrow eyebrow--clay">30-second guide</p>
+      <h1 class="display d-xl" style="margin-top:var(--s3)">Let’s find the right place.</h1>
+      <p class="lede" style="margin-top:var(--s3)">Three quick questions. Nothing you choose is sent anywhere.</p>
+      <div class="wizprog" style="margin-top:var(--s6)" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div id="step" aria-live="polite"></div>
+    </div>
+    <div id="results" style="margin-top:var(--s6)"></div>
+  </div>
+</section>
+</main>
+
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script>
+document.addEventListener('cu-ready', () => {
+  const { $, $$, icon, esc, RESOURCES } = CU;
+  const Q = [
+    { key: 'need', q: 'What kind of help do you need today?', opts: [
+      ['food', 'Food for my household', 'i-bowl'], ['health', 'A doctor or hospital', 'i-pulse'],
+      ['crisis', 'Someone to talk to, or I don’t feel safe', 'i-shield'], ['housing', 'Rent, housing or utility bills', 'i-home'],
+      ['work', 'A job, a class or school enrollment', 'i-briefcase'], ['grocery', 'Groceries with SNAP or WIC', 'i-cart']] },
+    { key: 'docs', q: 'Do you have a photo ID and proof of address?', opts: [
+      ['yes', 'Yes, I have both', 'i-check'], ['no', 'No, or I’m not sure', 'i-alert']] },
+    { key: 'when', q: 'When do you need it?', opts: [
+      ['now', 'Right now', 'i-clock'], ['week', 'Sometime this week', 'i-calendar']] }
+  ];
+  const MAP = {
+    food: r => r.cat === 'food', health: r => r.cat === 'health' && r.id !== 'bluebonnet',
+    crisis: r => r.cat === 'crisis' || r.id === 'bluebonnet', housing: r => r.cat === 'housing' || ['211', 'caring', 'cityhall'].includes(r.id),
+    work: r => r.cat === 'jobs' || r.cat === 'learning', grocery: r => r.cat === 'grocery' || r.id === 'wic'
+  };
+  const ans = {}; let i = 0;
+
+  function show() {
+    $$('.wizprog i').forEach((b, k) => b.classList.toggle('on', k <= i));
+    const s = Q[i];
+    $('#step').innerHTML = `<div class="step-in">
+      <p class="eyebrow">Question ${i + 1} of ${Q.length}</p>
+      <h2 class="display d-lg" style="margin-top:6px" tabindex="-1" id="qh">${s.q}</h2>
+      <div class="optgrid" role="group" aria-labelledby="qh">
+        ${s.opts.map(([v, l, ic]) => `<button class="opt" type="button" data-v="${v}" aria-pressed="${ans[s.key] === v}">${icon(ic, 'ico')} ${l}</button>`).join('')}
+      </div>
+      ${i > 0 ? `<button class="btn btn--ghost btn--sm" type="button" id="back" style="margin-top:var(--s5)">${icon('i-back')} Back</button>` : ''}
+    </div>`;
+    $('#qh').focus({ preventScroll: true });
+    $$('.opt').forEach(b => b.addEventListener('click', () => {
+      ans[s.key] = b.dataset.v;
+      if (i < Q.length - 1) { i++; show(); } else results();
+    }));
+    const bk = $('#back'); if (bk) bk.addEventListener('click', () => { i--; show(); });
+  }
+
+  function results() {
+    $$('.wizprog i').forEach(b => b.classList.add('on'));
+    let list = RESOURCES.filter(MAP[ans.need]);
+    const score = r => (ans.when === 'now' && CU.status(r).open ? 4 : 0) + (ans.docs === 'no' && r.noId ? 3 : 0) + (r.free ? 1 : 0);
+    list.sort((a, b) => score(b) - score(a));
+    const top = list.slice(0, 6);
+    const needLabel = Q[0].opts.find(o => o[0] === ans.need)[1].toLowerCase();
+    $('#step').innerHTML = `<div class="step-in success" style="align-items:center;justify-content:space-between;flex-wrap:wrap">
+      <span style="display:flex;gap:10px;align-items:center">${icon('i-check', 'ico')} <span><strong>Your matches for “${esc(needLabel)}.”</strong> ${ans.docs === 'no' ? 'Places with no ID requirement we know of are listed first.' : ''} ${ans.when === 'now' ? 'Places open right now are listed first.' : ''}</span></span>
+      <button class="btn btn--ghost btn--sm" type="button" id="again">Start over</button></div>`;
+    $('#results').innerHTML = `
+      ${ans.need === 'crisis' ? `<div class="spotlight reveal" style="margin-bottom:var(--s5)"><div><span class="spot-tag">${icon('i-phone')} If you are in danger right now</span>
+        <h2 class="display d-lg" style="margin-top:var(--s3)">Call 911. To talk to someone, call or text 988.</h2>
+        <p class="body" style="margin-top:8px">Both are free, confidential and answer 24 hours a day.</p></div>
+        <div class="spot-foot"><a class="btn btn--onclay btn--sm" href="tel:988">Call 988</a><a class="btn btn--onclay btn--sm" href="tel:+18004607233">Hope Alliance (800) 460-7233</a></div></div>` : ''}
+      <div class="section-head" style="margin-bottom:var(--s5)"><div><p class="eyebrow">Matched for you</p><h2 class="display d-lg" style="margin-top:6px">${top.length} places that fit</h2></div>
+        <button class="btn btn--primary btn--sm" type="button" id="saveall">${icon('i-bookmark')} Save all to my plan</button></div>
+      <div class="resgrid">${top.map(CU.card).join('')}</div>
+      <p class="meta" style="margin-top:var(--s5)">Don’t see what you need? <a class="link" href="directory.html">Browse the full directory</a> or dial <a class="link" href="tel:211">2-1-1</a>. Want to check your documents too? Try <a class="link" href="ready.html">Ready Check</a>.</p>`;
+    CU.plan.sync(); CU.reveal();
+    $('#again').addEventListener('click', () => { i = 0; Object.keys(ans).forEach(k => delete ans[k]); $('#results').innerHTML = ''; show(); });
+    $('#saveall').addEventListener('click', () => {
+      const p = CU.plan.all(); top.forEach(r => { if (!p.includes(r.id)) p.push(r.id); });
+      CU.store.set('plan', p); CU.plan.sync(); CU.toast(`Saved ${top.length} places to your plan`);
+    });
+    $('#results').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  /* Deep link: guide.html?need=food&docs=no&when=now jumps straight to matches */
+  const pre = new URLSearchParams(location.search);
+  if (MAP[pre.get('need')]) { ans.need = pre.get('need'); ans.docs = pre.get('docs') || 'yes'; ans.when = pre.get('when') || 'week'; i = 2; show(); results(); }
+  else show();
+});
+</script>
+</body>
+</html>
