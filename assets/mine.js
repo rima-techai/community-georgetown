@@ -16,14 +16,5 @@ const MINE = {
   /* 4. Real testing.
      people: 'I watched 5 people try the site in January 2027.'
      findings: [{ problem: 'Two people missed the search box.', change: 'I made it bigger.' }] */
-  testing: {
-    people: 'Five people looked at the website in December 2026 and told me what they would change.',
-    findings: [
-      { problem: '“What if someone isn’t safe at home and can’t call?”', change: 'I added the Can’t call? page and the Show Card.' },
-      { problem: 'One person wanted the site to read itself aloud.', change: 'Read aloud was hidden in a menu. Now it is a button on every page.' },
-      { problem: 'One person wanted better colors.', change: 'I simplified the design and added dark colors.' },
-      { problem: 'One person wanted it to fit different preferences.', change: 'I added quick setups, a simple view and bigger buttons.' },
-      { problem: 'One person asked what makes it unique.', change: 'I built the site around people who can’t make a phone call.' }
-    ]
-  }
+  testing: { people: '', findings: [] }
 };

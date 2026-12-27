@@ -83,9 +83,9 @@
     ['map.html', 'Map'],
     ['events.html', 'Events'],
     ['involved.html', 'Get involved'],
-    ['about.html', 'About']
+    ['sources.html', 'Sources']
   ];
-  const MORE = [['other-ways.html', 'Can’t call?'], ['ready.html', 'Ready Check'], ['guide.html', '30-second guide'], ['plan.html', 'My plan'], ['pulse.html', 'Neighborhood notes'], ['sources.html', 'Sources']];
+  const MORE = [['other-ways.html', 'Can’t call?'], ['ready.html', 'Ready Check'], ['guide.html', '30-second guide'], ['plan.html', 'My plan'], ['pulse.html', 'Neighborhood notes']];
 
   function page() {
     const p = location.pathname.split('/').pop() || 'index.html';
@@ -198,7 +198,7 @@
         <a href="pulse.html">Neighborhood notes</a><a href="events.html#host">Host a drive</a><a href="plan.html">My plan</a><a href="involved.html">Get involved</a>
       </div>
       <div><h3>About</h3>
-        <a href="about.html">Mission &amp; design process</a><a href="about.html#metrics">Measurement plan</a><a href="about.html#accessibility">Accessibility statement</a><a href="sources.html">Sources &amp; citations</a>
+        <a href="sources.html">Sources &amp; citations</a>
       </div>
     </div>
     <div class="footrule micro">
