@@ -19,6 +19,8 @@
 
   /* ---------- Escaping ---------- */
   CU.esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  /* Keeps a phone number on one line, so nobody misreads half of it */
+  CU.escNum = s => CU.esc(s).replace(/(\(\d{3}\) |1-\d{3}-)\d{3}-\d{4}/g, '<span style="white-space:nowrap">$&</span>');
   CU.icon = (id, cls = 'ico-sm') => `<svg class="${cls}" aria-hidden="true"><use href="#${id}"/></svg>`;
 
   /* ---------- Icon sprite ---------- */
@@ -454,7 +456,7 @@
   CU.showCard = function (c, both) {
     let d = $('#showcard');
     if (!d) { document.body.insertAdjacentHTML('beforeend', '<dialog class="showcard" id="showcard" aria-label="Show Card"></dialog>'); d = $('#showcard'); d.addEventListener('close', () => CU.stopSpeaking()); }
-    const part = (l, lang, cls) => `<div lang="${lang}" class="${cls}"><p class="sc-title">${CU.esc(l[0])}</p>${l.slice(1).map(p => `<p>${CU.esc(p)}</p>`).join('')}</div>`;
+    const part = (l, lang, cls) => `<div lang="${lang}" class="${cls}"><p class="sc-title">${CU.esc(l[0])}</p>${l.slice(1).map(p => `<p>${CU.escNum(p)}</p>`).join('')}</div>`;
     d.innerHTML = `<div class="sc-body">${part(c.en, 'en', 'sc-main')}${both ? part(c.es, 'es', 'sc-second') : ''}</div>
       <div class="sc-bar"><button type="button" class="btn btn--ink" data-x>Close</button>
       <button type="button" class="btn btn--ghost" data-es>${both ? 'English only' : 'Add Spanish'}</button>

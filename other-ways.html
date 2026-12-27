@@ -155,7 +155,7 @@ document.addEventListener('cu-ready', () => {
     $('#ways').innerHTML = list.map(k => (k === 'go' ? place(GO[need]) : W[k])()).map(([t, p, x]) => `<li><b>${esc(t)}</b><p>${esc(p)}</p>${x || ''}</li>`).join('');
     $('#ow-status').textContent = `Here are ${list.length} things to try.`;
     const c = card(), l = why === 'lang' ? [...c.en, ...c.es] : c.en;
-    $('#mini').innerHTML = l.map((p, i) => `<p${i === 0 || i === c.en.length ? ' class="sc-title"' : ''}${i >= c.en.length ? ' lang="es"' : ''}>${esc(p)}</p>`).join('');
+    $('#mini').innerHTML = l.map((p, i) => `<p${i === 0 || i === c.en.length ? ' class="sc-title"' : ''}${i >= c.en.length ? ' lang="es"' : ''}>${CU.escNum(p)}</p>`).join('');
     const ids = { doctor: ['lscc', 'stdavids'], food: ['caring', 'library'], stay: ['caring', 'library'] }[need] || ['library', 'heb-wolf', 'heb-williams', 'stdavids'];
     const open = ids.map(CU.byId).filter(r => CU.status(r).open), shut = ids.map(CU.byId).filter(r => !CU.status(r).open);
     const row = r => `<li><b>${esc(r.name)}</b><br>${esc(r.address)} · ${esc(CU.status(r).label)}</li>`;
@@ -174,7 +174,7 @@ document.addEventListener('cu-ready', () => {
   /* One page of wallet cards, in both languages */
   $('#print').addEventListener('click', () => {
     const w = window.open('', '_blank'); if (!w) { CU.toast('Allow pop-ups to print the cards'); return; }
-    const c = card(), one = (l, lang) => `<div class="c" lang="${lang}"><b>${esc(l[0])}</b>${l.slice(1).map(p => `<p>${esc(p)}</p>`).join('')}</div>`;
+    const c = card(), one = (l, lang) => `<div class="c" lang="${lang}"><b>${esc(l[0])}</b>${l.slice(1).map(p => `<p>${CU.escNum(p)}</p>`).join('')}</div>`;
     w.document.write(`<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Cards</title><style>@page{margin:12mm}body{margin:0;font:13px/1.35 Arial,sans-serif;color:#000;display:grid;grid-template-columns:1fr 1fr}
       .c{border:1px dashed #777;padding:12px 14px;min-height:47mm;box-sizing:border-box;break-inside:avoid}b{font-size:17px}p{margin:5px 0 0}</style></head><body>${(one(c.en, 'en') + one(c.es, 'es')).repeat(4)}<script>onload=()=>print()<\/script></body></html>`);
     w.document.close();
