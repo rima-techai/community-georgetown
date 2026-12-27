@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CommUnity Georgetown</title>
+<meta name="description" content="Community resources in Georgetown, Texas.">
+<meta name="theme-color" content="#FBF8F3">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..900,0..100,0..1;1,9..144,300..900,0..100,0..1&family=Public+Sans:ital,wght@0,300..800;1,400..600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+<main id="main">
+<section class="section">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a> <span aria-hidden="true">/</span> <span aria-current="page">Can’t call?</span></nav>
+    <div style="max-width:62ch">
+      <h1 class="display d-xl" style="margin-top:var(--s3)">Can’t call? There are other ways.</h1>
+      <p class="lede" style="margin-top:var(--s3)">Answer two questions. Your answers are not saved or sent to anyone.</p>
+    </div>
+    <div class="owform">
+      <fieldset><legend>What’s stopping you?</legend><div id="why"></div></fieldset>
+      <fieldset><legend>What do you need?</legend><div id="need"></div></fieldset>
+    </div>
+  </div>
+</section>
+
+<p class="wrap body" role="status" id="ow-status" style="margin-bottom:var(--s7)">Pick one answer from each list to see what can help.</p>
+<div id="results" hidden>
+<section class="section" style="padding-top:0">
+  <div class="wrap owgrid">
+    <div>
+      <h2 class="display d-lg" id="ways-h">Try these, in this order</h2>
+      <ol class="steps" id="ways"></ol>
+    </div>
+    <div>
+      <h2 class="display d-lg">Show Card</h2>
+      <p class="body" style="margin:8px 0 16px;max-width:44ch">Hold this up, or copy it onto paper. The other person can read it, so you don’t have to say it out loud.</p>
+      <div class="minicard" id="mini"></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
+        <button class="btn btn--primary" type="button" id="full">Open full screen</button>
+        <button class="btn btn--ghost" type="button" id="print">Print small cards</button>
+      </div>
+      <p class="meta" style="margin-top:12px;max-width:46ch">Don’t print or keep a card if someone goes through your things.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section" style="padding-top:0">
+  <div class="wrap">
+    <h2 class="display d-lg">Places with people, open now</h2>
+    <p class="body" style="margin-top:8px;max-width:68ch">You can walk in and show your card to someone who works there. These places have not agreed to a special program, so staff may need a moment to read it.</p>
+    <ul class="plainlist" id="places"></ul>
+  </div>
+</section>
+</div>
+
+<section class="section" style="padding-top:0">
+  <div class="wrap twocol">
+    <div>
+      <h2 class="display d-lg">Good to know</h2>
+      <ul class="plainlist">
+        <li><b>Quick exit hides this page, but it does not erase your history.</b> Someone who checks this device may still see that you visited. A library computer is safer.</li>
+        <li><b>Who has to report.</b> Hope Alliance keeps your information private, but by law it must report if it believes a child, a person 65 or older, or an adult with a disability is being hurt.</li>
+        <li><b>On a video call?</b> Hold up your palm, tuck in your thumb, then close your fingers over it. This is the Signal for Help. Not everyone knows it, so try another way too.</li>
+      </ul>
+    </div>
+    <div>
+      <h2 class="display d-lg">If someone hands you a card</h2>
+      <ul class="plainlist">
+        <li>Read it quietly. Don’t repeat it out loud.</li>
+        <li>Offer a private place to sit and a phone.</li>
+        <li>Dial the number and let them do the talking.</li>
+        <li>Don’t contact their family or partner.</li>
+        <li>If someone is in danger right now, call 911.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+<button type="button" class="fixedexit noprint" id="exit2">Quick exit</button>
+</main>
+
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script>
+document.addEventListener('cu-ready', () => {
+  const { $, $$, esc, icon } = CU;
+  const WHY = { nophone: 'I don’t have a phone', heard: 'Someone might hear me', watched: 'Someone checks my phone or computer', speak: 'I can’t speak or hear on a call', lang: 'I’m more comfortable in Spanish' };
+  const NEED = { safety: 'I don’t feel safe at home', talk: 'I need someone to talk to', food: 'Food', doctor: 'A doctor', stay: 'Help with housing', other: 'Something else' };
+  let why = null, need = null; // nothing shows until both are picked, in case someone is nearby
+
+  /* Hope Alliance publishes these chat hours; its phone line is 24 hours */
+  const HOPECHAT = { hours: { 1: ['12:00', '16:00'], 2: ['12:00', '16:00'], 3: ['12:00', '16:00'], 4: ['12:00', '16:00'], 5: ['08:00', '12:00'] } };
+  const POLICE = { name: 'Georgetown Police Department', address: '3500 D. B. Wood Rd, Georgetown, TX', label: 'Lobby hours not confirmed. In danger, get to any phone and call 911' };
+
+  const link = (href, text) => `<a class="btn btn--ghost btn--sm" href="${href}" ${/^http/.test(href) ? 'target="_blank" rel="noopener noreferrer"' : ''}>${text}</a>`;
+  const W = {
+    danger: () => ['In danger right now', 'Go to the nearest open store, neighbor or public place. Ask anyone there to call 911.'],
+    oldphone: () => ['Find any old cell phone', 'A charged cell phone with no plan can still call 911. It can’t text 911, and 911 can’t call you back, so say where you are first.'],
+    text911: () => ['In danger right now: text 911', 'Williamson County takes 911 texts. Start with your address and what is wrong, in English if you can. You need a phone plan that includes texting. If nobody answers your text, call if you can.', link('sms:911', 'Text 911')],
+    borrow: () => ['Ask to borrow a phone', 'Go to a place listed below and open or copy your Show Card. Ask them to dial for you.'],
+    lib: () => { const l = CU.byId('library'); return ['Use a library computer', `${l.address}. ${CU.status(l).label}. It’s free to visit, and what you look up won’t be on your own device.`, link(CU.directions(l), 'Directions')]; },
+    hopechat: () => { const s = CU.status(HOPECHAT); return ['Chat with Hope Alliance, which serves Williamson County', s.open ? `Chat is open now, until ${CU.fmtTime(HOPECHAT.hours[new Date().getDay()][1])}. It’s free and confidential.` : `Chat is closed right now. ${s.label}. Hours are Monday to Thursday, 12 to 4 PM, and Friday, 8 AM to 12 PM. Use the national chat until then.`, link('https://www.hopealliancetx.org/24-hour-hotline/', 'Hope Alliance chat page')]; },
+    natchat: () => ['Chat or text with the national hotline', 'The National Domestic Violence Hotline answers day and night. Text START to 88788, or chat online.', link('sms:88788?&body=START', 'Text START') + ' ' + link('https://www.thehotline.org/get-help/', 'Chat online')],
+    natchatweb: () => ['Chat with the national hotline', 'From a library or school computer, open thehotline.org and choose Chat. It answers day and night.', link('https://www.thehotline.org/get-help/', 'Chat online')],
+    teen: () => ['Under 18?', 'Tell an adult you trust at school, like a counselor, nurse, teacher or coach. You don’t need a phone for that. With a phone, you can text SAFE and your location to 44357.'],
+    walkin: () => ['See someone in person', 'Hope Alliance says you don’t need an appointment for face-to-face crisis help. Ask someone to call (800) 460-7233 with you to find out where to go.'],
+    t988: () => ['Text or chat with 988', 'Text 988 any time, or chat online. A trained counselor answers.', link('sms:988', 'Text 988') + ' ' + link('https://988lifeline.org/chat/', 'Chat online')],
+    c988: () => ['Chat with 988 online', 'From any computer, open 988lifeline.org and choose chat. A trained counselor answers.', link('https://988lifeline.org/chat/', 'Chat online')],
+    er: () => { const h = CU.byId('stdavids'); return ['Go to the emergency room', `${h.name}, ${h.address}, is open all day and night. Show your card at the front desk.`, link(CU.directions(h), 'Directions')]; },
+    c211: () => ['Chat with 2-1-1 Texas', 'Ask about food, rent, bills or housing. The website has chat in English and Spanish.', link('https://www.211texas.org/', 'Open 211texas.org')],
+    deaf: () => ['Use the Deaf Hotline', 'Help in ASL, day and night, by video phone at (855) 812-1001.', link('https://thedeafhotline.org/', 'thedeafhotline.org')],
+    relay: () => ['Call with a relay operator', 'Dial 7-1-1. You type, and an operator speaks to the other person for you. It’s free.', link('tel:711', 'Dial 7-1-1')],
+    clean: () => ['Use a different device first', 'Try a library or school computer, or a friend’s phone. A private window doesn’t stop tracking apps.'],
+    memory: () => ['Remember one number', 'Hope Alliance is 1-800-460-SAFE, day and night. Memorize it, so there is nothing to find on your phone.'],
+    es: () => ['Ask for Spanish', 'On 2-1-1 or 988 you can choose Spanish. Anywhere else, say “Spanish, please,” or show the card with both languages.']
+  };
+  const place = id => () => { const r = CU.byId(id); return [`Go in person: ${r.name}`, `${r.address}. ${CU.status(r).label}.`, `<button class="btn btn--ghost btn--sm" type="button" data-open="${id}">Hours and what to bring</button>`]; };
+  const GO = { food: 'caring', doctor: 'lscc', stay: 'caring', other: 'library' };
+
+  function plan() {
+    if (need === 'safety') return {
+      nophone: ['danger', 'borrow', 'oldphone', 'lib', 'natchatweb', 'hopechat', 'walkin', 'teen'],
+      heard: ['text911', 'natchat', 'hopechat', 'borrow', 'teen'],
+      watched: ['danger', 'clean', 'memory', 'natchatweb', 'hopechat', 'borrow', 'teen'],
+      speak: ['text911', 'natchat', 'deaf', 'hopechat', 'relay', 'borrow', 'teen'],
+      lang: ['danger', 'es', 'borrow', 'natchat', 'walkin', 'teen'] }[why];
+    if (need === 'talk') return { nophone: ['c988', 'lib', 'borrow', 'er', 'teen'], heard: ['t988', 'er', 'borrow'], watched: ['clean', 'c988', 'borrow', 'er'], speak: ['t988', 'er', 'relay'], lang: ['es', 't988', 'borrow', 'er'] }[why];
+    return { nophone: ['go', 'c211', 'lib'], heard: ['go', 'c211', 'borrow'], watched: ['clean', 'go', 'c211'], speak: ['go', 'c211', 'relay'], lang: ['go', 'es', 'c211'] }[why];
+  }
+
+  const EN = { nophone: 'I don’t have a phone.', heard: 'I can’t be overheard.', watched: 'I can’t use my own phone.', speak: 'I can’t speak or hear on a phone call.', lang: 'I speak Spanish.' };
+  const ES = { nophone: 'No tengo teléfono.', heard: 'No quiero que nadie me oiga.', watched: 'No puedo usar mi propio teléfono.', speak: 'No puedo hablar ni oír por teléfono.', lang: 'Hablo español.' };
+  const ASK = {
+    safety: ['I don’t feel safe at home.', 'Please help me call Hope Alliance: 1-800-460-7233. It’s free, day and night.', 'No me siento a salvo en mi casa.', 'Por favor, ayúdeme a llamar a Hope Alliance: 1-800-460-7233. Es gratis, de día y de noche.'],
+    talk: ['I need someone to talk to.', 'Please help me call 988. It’s free, day and night.', 'Necesito hablar con alguien.', 'Por favor, ayúdeme a llamar al 988. Es gratis, de día y de noche.'],
+    food: ['I need help getting food.', 'Please help me call The Caring Place: (512) 943-0700.', 'Necesito ayuda para conseguir comida.', 'Por favor, ayúdeme a llamar a The Caring Place: (512) 943-0700.'],
+    doctor: ['I need to see a doctor.', 'Please help me call Lone Star Circle of Care: (877) 800-5722.', 'Necesito ver a un doctor.', 'Por favor, ayúdeme a llamar a Lone Star Circle of Care: (877) 800-5722.'],
+    stay: ['I need help with housing.', 'Please help me call 2-1-1 Texas. It’s free.', 'Necesito ayuda con la vivienda.', 'Por favor, ayúdeme a llamar al 2-1-1 Texas. Es gratis.'],
+    other: ['I need help finding services.', 'Please help me call 2-1-1 Texas. It’s free.', 'Necesito ayuda para encontrar servicios.', 'Por favor, ayúdeme a llamar al 2-1-1 Texas. Es gratis.']
+  };
+  const card = () => { const a = ASK[need]; return {
+    en: [a[0], EN[why], a[1], 'Please keep this private.'],
+    es: [a[2], ES[why], a[3], 'Por favor, mantenga esto en privado.'] }; };
+
+  function render() {
+    $$('[data-why]').forEach(b => b.setAttribute('aria-pressed', b.dataset.why === why));
+    $$('[data-need]').forEach(b => b.setAttribute('aria-pressed', b.dataset.need === need));
+    $('#results').hidden = !(why && need);
+    if (!why || !need) return;
+    const list = plan();
+    $('#ways').innerHTML = list.map(k => (k === 'go' ? place(GO[need]) : W[k])()).map(([t, p, x]) => `<li><b>${esc(t)}</b><p>${esc(p)}</p>${x || ''}</li>`).join('');
+    $('#ow-status').textContent = `Here are ${list.length} things to try.`;
+    const c = card(), l = why === 'lang' ? [...c.en, ...c.es] : c.en;
+    $('#mini').innerHTML = l.map((p, i) => `<p${i === 0 || i === c.en.length ? ' class="sc-title"' : ''}${i >= c.en.length ? ' lang="es"' : ''}>${esc(p)}</p>`).join('');
+    const ids = { doctor: ['lscc', 'stdavids'], food: ['caring', 'library'], stay: ['caring', 'library'] }[need] || ['library', 'heb-wolf', 'heb-williams', 'stdavids'];
+    const open = ids.map(CU.byId).filter(r => CU.status(r).open), shut = ids.map(CU.byId).filter(r => !CU.status(r).open);
+    const row = r => `<li><b>${esc(r.name)}</b><br>${esc(r.address)} · ${esc(CU.status(r).label)}</li>`;
+    $('#places').innerHTML = (open.map(row).join('') || '<li>None of the usual places are open right now. St. David’s emergency room, 2000 Scenic Dr, never closes.</li>')
+      + (need === 'safety' ? `<li><b>${POLICE.name}</b><br>${POLICE.address} · ${POLICE.label}</li>` : '')
+      + (shut.length ? `<li>Closed now: ${shut.map(r => `${esc(r.name)} (${esc(CU.status(r).label.toLowerCase().replace(/ (am|pm)/g, m => m.toUpperCase()).replace(/\b(mon|tue|wed|thu|fri|sat|sun)\b/g, m => m[0].toUpperCase() + m.slice(1)))})`).join(', ')}</li>` : '');
+  }
+
+  $('#why').innerHTML = Object.entries(WHY).map(([k, t]) => `<button type="button" class="pick" data-why="${k}">${t}</button>`).join('');
+  $('#need').innerHTML = Object.entries(NEED).map(([k, t]) => `<button type="button" class="pick" data-need="${k}">${t}</button>`).join('');
+  $('#why').addEventListener('click', e => { const b = e.target.closest('[data-why]'); if (b) { why = b.dataset.why; render(); } });
+  $('#need').addEventListener('click', e => { const b = e.target.closest('[data-need]'); if (b) { need = b.dataset.need; render(); } });
+  $('#full').addEventListener('click', () => CU.showCard(card(), why === 'lang'));
+  $('#exit2').addEventListener('click', () => $('#quick-exit').click());
+
+  /* One page of wallet cards, in both languages */
+  $('#print').addEventListener('click', () => {
+    const w = window.open('', '_blank'); if (!w) { CU.toast('Allow pop-ups to print the cards'); return; }
+    const c = card(), one = (l, lang) => `<div class="c" lang="${lang}"><b>${esc(l[0])}</b>${l.slice(1).map(p => `<p>${esc(p)}</p>`).join('')}</div>`;
+    w.document.write(`<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Cards</title><style>@page{margin:12mm}body{margin:0;font:13px/1.35 Arial,sans-serif;color:#000;display:grid;grid-template-columns:1fr 1fr}
+      .c{border:1px dashed #777;padding:12px 14px;min-height:47mm;box-sizing:border-box;break-inside:avoid}b{font-size:17px}p{margin:5px 0 0}</style></head><body>${(one(c.en, 'en') + one(c.es, 'es')).repeat(4)}<script>onload=()=>print()<\/script></body></html>`);
+    w.document.close();
+  });
+  render();
+});
+</script>
+</body>
+</html>
